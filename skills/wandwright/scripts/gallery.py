@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Package the local 3MF, the matching mesh and bilingual interpretations in one offline page."""
+"""Create a standalone 3D page, optionally with fully checked printer projects."""
 import re,zipfile,html,base64,sys,json,math,array,itertools,mimetypes,unicodedata
 from argparse import ArgumentParser
 from pathlib import Path
 from urllib.parse import urlsplit
 sys.dont_write_bytecode=True
-from form import checked,surface,place
+from form import checked,surface,place,verify
 from render_match import manifest
 import wandlore,print_options,rationale
 A=Path(__file__).resolve().parents[1]/'assets'
@@ -35,6 +35,8 @@ def enc(buf):
     return base64.b64encode(buf).decode('ascii')
 def data(f):
     return 'data:'+(mimetypes.guess_type(str(f))[0] or 'application/octet-stream')+';base64,'+enc(f.read_bytes())
+def asset(name):
+    return (A/name).read_text(encoding='utf-8')
 def js(o):
     return json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e')
 def typed(seq,fmt):
@@ -52,7 +54,7 @@ def block(p,project,report,render,options):
     if not report.get('sliced'):raise ValueError('Use a sliced and checked project')
     V,F,C=surface(p)
     receipt=render/'render.json'
-    if not receipt.exists() or json.loads(receipt.read_text())!=manifest(render,V,F,C,p['colors']):
+    if not receipt.exists() or json.loads(receipt.read_text(encoding='utf-8'))!=manifest(render,V,F,C,p['colors']):
         raise ValueError('Render does not match the final mesh, colours or PNGs. Run studio_render.py with this design.')
     P,T,S=place(V,report['model'],p['tilt'])
     with zipfile.ZipFile(project) as z:
@@ -68,6 +70,9 @@ def block(p,project,report,render,options):
         raise ValueError('Surface differs from the print file')
     if xml.split('<triangles>')[1].split('</triangles>')[0]!=''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"{tags[i]}/>\n' for (a,b,c),i in zip(F,C)):
         raise ValueError('Faces or paint differ from the print file')
+    return geometry(p,V,F,C,options)
+
+def geometry(p,V,F,C,options):
     extras={}
     try:
         from motion_lod import simplify
@@ -99,9 +104,61 @@ def block(p,project,report,render,options):
                       faces=typed(tri,'I'),colors=typed(ids,'B')))
     return js(dict(**extras,positions=typed(itertools.chain.from_iterable(V),'f'),indices=typed(itertools.chain.from_iterable(F),'I'),
                    colors=typed(C,'B'),palette=p['colors'],length=p['length']))
+def preview_page(p):
+    # The static cover, share cards and the interactive mesh have the same source.
+    from still import render
+    V,F,C=surface(p)
+    pierced=p['motif'] in ('tracery','laurel','meridian') and p['eye']>0
+    verify(V,F,C,len(p['colors']),int(pierced))
+    wand,grip=render(V,F,C,p)
+    return dict(GEOMETRY=geometry(p,V,F,C,{}),
+                WANDPNG='data:image/png;base64,'+enc(wand),
+                GRIPPNG='data:image/png;base64,'+enc(grip),
+                EDITION='WANDWRIGHT &nbsp; · &nbsp; DESIGN',
+                CONTROLS='<div class="spec design-spec">'+''.join(
+                    f'<div><strong>{value}</strong><small data-copy="{label}"></small></div>'
+                    for label,value in [('lengthMM',f'{p["length"]:g} mm'),('tipMM',f'{p["tip"]:g} mm'),
+                                        ('colourCount',len(p['colors']))])+'</div>',
+                FILENAME=js('Wandwright'),PROJECT=enc(js(p).encode('utf-8')),
+                PRINTERS='{}',JOBS='')
+
+def print_page(args,p,report):
+    options,payload=print_options.bundle(args,p,report)
+    return dict(GEOMETRY=block(p,args.project,report,args.render,options),
+                WANDPNG=data(args.render/'wand.png'),GRIPPNG=data(args.render/'grip.png'),
+                EDITION='BAMBU STUDIO &nbsp; · &nbsp; 3MF',
+                CONTROLS=asset('printers.html'),
+                FILENAME=js(args.project.name),PROJECT=enc(args.project.read_bytes()),
+                PRINTERS=js(options),JOBS=payload)
+
+def deliver(path,launch):
+    # Only the completed, user-visible HTML is opened, never a downloaded project.
+    page=path.resolve(strict=True)
+    print(page)
+    print(page.as_uri())
+    if launch:
+        import webbrowser
+        try:
+            if webbrowser.open(page.as_uri(),new=2):
+                return
+        except (OSError,webbrowser.Error):
+            pass
+        print('Browser unavailable. Open the local HTML using the path above.',file=sys.stderr)
+
 def build(args):
     load=lambda f:json.loads(f.read_text(encoding='utf-8'))
-    p=checked(load(args.design)); report=load(args.check)
+    if args.out.suffix.lower() not in ('.html','.htm'):
+        raise ValueError('Choose a local .html file')
+    if args.out.exists():
+        raise FileExistsError(args.out)
+    inputs=(args.project,args.check,args.render)
+    if args.preview:
+        if any(inputs) or args.printers:
+            raise ValueError('--preview cannot include printer projects, checks or external renders')
+    elif not all(inputs):
+        raise ValueError('Supply --project, --check and --render for printing or use --preview')
+    p=checked(load(args.design))
+    report=None if args.preview else load(args.check)
     spec=load(args.story)
     rationale.gate(p, spec, load(args.review) if args.review else None,
                    load(args.evidence) if args.evidence else None, args.study)
@@ -128,11 +185,17 @@ def build(args):
         if not isinstance(d['story'],list) or len(d['story'])!=4 or len(d['filaments'])!=len(p['colors']):raise ValueError('Story/filament count mismatch')
         if not all(isinstance(t,str) and t.strip() for t in [*d['story'],d['caption']]) or len(set(d['story']))!=4:
             raise ValueError('Each aspect needs a distinct passage about the same wand')
-        note=('Sliced locally. No physical test print. Review the preview and check your loaded filaments before printing.' if not j else '已在本地切片，尚未实机试打。请在 Bambu Studio 预览并确认实际耗材与喷嘴。')
-        instructions=(f'{p["length"]:g} mm · Bambu PLA Basic · {report["layer_mm"]} mm · {report["walls"]} walls · {report["fill_pct"]:g}% gyroid. Open as a project with the textured PEI plate, tree supports and a 5 mm outer brim. Check the filament assignments and slice.' if not j else f'成品全长 {p["length"]:g} 毫米。按项目打开，使用纹理 PEI 板和 Bambu PLA Basic。已设置 {report["layer_mm"]} 毫米层高、{report["walls"]} 道墙、{report["fill_pct"]:g}% 螺旋体填充、树状支撑和 5 毫米外沿。保留斜放方向，核对料槽后切片。')
-        if p['motif'] in ('tracery','meridian','laurel') and p['eye']>0:
-            instructions+=(' Remove supports from the eye at the base after printing.' if not j else ' 打印后清理尾孔内的支撑。')
-        note+=(' Flexibility refers to wandlore. Printed PLA is rigid.' if not j else ' 柔韧度属于魔杖设定，打印成品为硬质 PLA。')
+        if args.preview:
+            instructions=('Save the design file. Give it to Wandwright with your printer model and filament setup to prepare a checked project.' if not j else
+                          '保存造型参数后，把文件交给 Wandwright，说明打印机型号和是否使用 AMS，即可按这份造型准备打印工程。')
+            note=('Preview only. Slicing and fit have not been verified.' if not j else
+                  '当前是造型预览，尚未验证切片和装配。')
+        else:
+            note=('Sliced locally. No physical test print. Review the preview and check your loaded filaments before printing.' if not j else '已在本地切片，尚未实机试打。请在 Bambu Studio 预览并确认实际耗材与喷嘴。')
+            instructions=(f'{p["length"]:g} mm · Bambu PLA Basic · {report["layer_mm"]} mm · {report["walls"]} walls · {report["fill_pct"]:g}% gyroid. Open as a project with the textured PEI plate, tree supports and a 5 mm outer brim. Check the filament assignments and slice.' if not j else f'成品全长 {p["length"]:g} 毫米。按项目打开，使用纹理 PEI 板和 Bambu PLA Basic。已设置 {report["layer_mm"]} 毫米层高、{report["walls"]} 道墙、{report["fill_pct"]:g}% 螺旋体填充、树状支撑和 5 毫米外沿。保留斜放方向，核对料槽后切片。')
+            if p['motif'] in ('tracery','meridian','laurel') and p['eye']>0:
+                instructions+=(' Remove supports from the eye at the base after printing.' if not j else ' 打印后清理尾孔内的支撑。')
+            note+=(' Flexibility refers to wandlore. Printed PLA is rigid.' if not j else ' 柔韧度属于魔杖设定，打印成品为硬质 PLA。')
         credit=(('Design inspiration · ' if not j else '创作参考　') if custom else '')+source[lang]
         tagline=d.get('tagline') if custom else ('“The wand chooses the wizard.”' if not j else '「是魔杖选择巫师」')
         if not isinstance(tagline,str) or not tagline.strip():raise ValueError('Empty cover tagline')
@@ -147,27 +210,37 @@ def build(args):
     if bool(words[0]['notes'])!=bool(words[1]['notes']):
         raise ValueError('Supply notes in both languages or omit both')
     name=words[0]['wood']
-    tabs=''.join(f'<button role="tab" id="attr{i}" aria-selected="{str(i==0).lower()}" aria-controls="story">'+(A/('tab%d.svg'%i)).read_text()+'<span>'+html.escape(label)+'</span></button>' for i,label in enumerate(words[0]['labels']))
-    options,payload=print_options.bundle(args,p,report)
-    repl=dict(STYLES=(A/'layout.css').read_text().replace('{{quote-frame.svg}}',data(A/'quote-frame.svg')),DECK=(A/'deck.js').read_text(),POSTERS=(A/'posters.js').read_text(),
-              CREDIT=html.escape(source['url'],quote=True),CONTOURS=(A/'contours.js').read_text(),LICENSES=html.escape((A.parent/'references'/'LICENSE').read_text()+'\n'+(A/'OFL-serif.txt').read_text()+'\n'+(A/'OFL-sans.txt').read_text()),TITLE=html.escape(' '.join(words[0]['head'])),NAME=heading(name),SUMMARY=' <br>'.join(map(html.escape,words[0]['head'])),
-              TABS=tabs,MODE='custom' if custom else 'ollivander',PRINTERS=js(options),JOBS=payload,PRINTUI=(A/'printing.js').read_text(),
-              WORDS=js(words),VIEWS=''.join(f'<button data-copy="{x}" data-view="{x}" aria-pressed="false"></button>' for x in ('full','grip','joint','seal','spin')),
-              WANDPNG=data(args.render/'wand.png'),GRIPPNG=data(args.render/'grip.png'),
-              PALETTE=''.join(f'<span><i style="background:{col}"></i><em></em></span>' for col in p['colors']),
-              FILENAME=js(args.project.name),PROJECT=enc(args.project.read_bytes()),GEOMETRY=block(p,args.project,report,args.render,options),VIEWER=(A/'viewer.js').read_text())
+    tabs=''.join(
+        f'<button role="tab" id="attr{i}" aria-selected="{str(i==0).lower()}" aria-controls="story">'
+        +asset(f'tab{i}.svg')+'<span>'+html.escape(label)+'</span></button>'
+        for i,label in enumerate(words[0]['labels']))
+    page=preview_page(p) if args.preview else print_page(args,p,report)
+    licenses=[(A.parent/'references'/'LICENSE').read_text(encoding='utf-8'),
+              asset('OFL-serif.txt'),asset('OFL-sans.txt')]
+    repl=dict(**page,
+              STYLES=asset('layout.css').replace('{{quote-frame.svg}}',data(A/'quote-frame.svg')),
+              DECK=asset('deck.js'),POSTERS=asset('posters.js'),CONTOURS=asset('contours.js'),
+              PRINTUI=asset('printing.js'),VIEWER=asset('viewer.js'),LICENSES=html.escape('\n'.join(licenses)),
+              CREDIT=html.escape(source['url'],quote=True),TITLE=html.escape(' '.join(words[0]['head'])),
+              NAME=heading(name),SUMMARY=' <br>'.join(map(html.escape,words[0]['head'])),
+              TABS=tabs,MODE='custom' if custom else 'ollivander',WORDS=js(words),
+              VIEWS=''.join(f'<button data-copy="{x}" data-view="{x}" aria-pressed="false"></button>'
+                            for x in ('full','grip','joint','seal','spin')),
+              PALETTE=''.join(f'<span><i style="background:{col}"></i><em></em></span>' for col in p['colors']))
     def replace(m):
         k=m[1]
         return repl[k] if k in repl else data(A/k)
-    content=re.sub(r'\{\{([\w.-]+)\}\}',replace,(A/'page.html').read_text().replace('</style>','\n'+(A/'contours.css').read_text()+'\n</style>',1))
+    content=re.sub(r'\{\{([\w.-]+)\}\}',replace,asset('page.html').replace('</style>','\n'+asset('contours.css')+'\n</style>',1))
     if '{{' in content:raise ValueError('Unresolved gallery reference')
     args.out.parent.mkdir(parents=True,exist_ok=True)
     with args.out.open('x',encoding='utf-8') as f:f.write(content)
-    print(args.out, 'matches project faces and vertices.')
+    deliver(args.out,args.launch)
 if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
-    for k in ('design','story','render','project','check','out'):
-        parser.add_argument('--'+k,type=Path,required=True)
+    for k in ('design','story','out','render','project','check'):
+        parser.add_argument('--'+k,type=Path,required=k in ('design','story','out'))
+    parser.add_argument('--preview',action='store_true',help='Standalone 3D design and photos without print software')
+    parser.add_argument('--open',dest='launch',action='store_true',help='Open this new page in the default browser')
     parser.add_argument('--study',action='store_true',help='Non-personal study without notes')
     parser.add_argument('--evidence',type=Path,help='Private anonymized audit input')
     parser.add_argument('--review',type=Path,help='Private reviewed decisions from rationale.py')

@@ -62,24 +62,12 @@
 </section>
 <section id="printing" class="leaf" hidden>
  <div class="printwrap">
- <div class="eyebrow">BAMBU STUDIO &nbsp; · &nbsp; 3MF</div>
+ <div class="eyebrow">{{EDITION}}</div>
  <h2 data-copy="make">打印这根魔杖</h2>
  <figure><img src="{{GRIPPNG}}" alt="Handle"><figcaption id="caption"></figcaption></figure>
- <div class="printprefs">
-  <label class="picker"><select id="machine" aria-label="打印机"><option value="">选择打印机</option></select></label>
-  <div class="feed" role="group" aria-label="供料方式">
-   <button data-feed="ams" aria-pressed="false">使用 AMS</button>
-   <button data-feed="manual" aria-pressed="false">不用 AMS</button>
-  </div>
- </div>
- <p class="jobdesc" id="jobdesc"></p>
- <div class="spec" aria-live="polite">
-  <div><strong id="plates">—</strong><small id="plateLabel"></small></div>
-  <div><strong id="duration">—</strong><small data-copy="estimate"></small></div>
-  <div><strong id="weight">—</strong><small data-copy="total"></small></div>
- </div>
+ {{CONTROLS}}
  <div class="swatch">{{PALETTE}}</div>
- <div class="files"><button id="download" class="round filled" data-copy="save">下载 3MF</button><button id="more" class="round" data-copy="info">打印详情</button></div>
+ <div class="files"><button id="download" class="round filled" data-copy="save">下载</button><button id="more" class="round" data-copy="info">打印详情</button></div>
  <p class="note" data-copy="test"></p>
  </div>
 </section>

@@ -1,0 +1,13 @@
+ <div class="printprefs">
+  <label class="picker"><select id="machine" aria-label="打印机"><option value="">选择打印机</option></select></label>
+  <div class="feed" role="group" aria-label="供料方式">
+   <button data-feed="ams" aria-pressed="false">使用 AMS</button>
+   <button data-feed="manual" aria-pressed="false">不用 AMS</button>
+  </div>
+ </div>
+ <p class="jobdesc" id="jobdesc"></p>
+ <div class="spec" aria-live="polite">
+  <div><strong id="plates">—</strong><small id="plateLabel"></small></div>
+  <div><strong id="duration">—</strong><small data-copy="estimate"></small></div>
+  <div><strong id="weight">—</strong><small data-copy="total"></small></div>
+ </div>

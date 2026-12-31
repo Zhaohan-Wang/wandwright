@@ -1,6 +1,20 @@
 // One checked payload per printer and feed choice. No URL, account or remembered default.
 (function(){
  const menu=window.PRINTERS, machine=one('#machine'),save=one('#download'),detail=one('#more');
+ function download(ids,name,type){
+  const bytes=[].concat(ids).map(id=>{
+   const raw=atob(one('#'+id).textContent.trim()),out=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+   return out;
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(bytes,{type}));a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ }
+ if(!Object.keys(menu).length){
+  save.onclick=()=>download('project','Wandwright-design.json','application/json');
+  return;
+ }
  const buttons=all('[data-feed]');
  let feed='',job;
  for(const [id,row] of Object.entries(menu))machine.add(new Option(row.display,id));
@@ -49,14 +63,7 @@
  machine.onchange=update;
  save.onclick=()=>{
   if(!job)return;
-  const bytes=[].concat(job.id).map(id=>{
-   const raw=atob(one('#'+id).textContent.trim()),out=new Uint8Array(raw.length);
-   for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
-   return out;
-  });
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(bytes,{type:job.files?'application/zip':'model/3mf'}));a.download=job.name;
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  download(job.id,job.name,job.files?'application/zip':'model/3mf');
  };
  window.refreshPrint=update;update();
 })();

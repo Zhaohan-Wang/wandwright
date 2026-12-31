@@ -15,6 +15,11 @@ const ui={
  full:['Full wand','整杖'],grip:['Grip','握柄'],joint:['Collar','杖颈'],seal:['Seal','尾印'],spin:['Rotate','自转'],
  zoomOut:['Zoom out','缩小'],zoomIn:['Zoom in','放大'],reset:['Reset','复位']
 };
+if(!Object.keys(window.PRINTERS).length)Object.assign(ui,{
+ three:['Design','造型'],make:['Details & colours','造型与配色'],save:['Save design','保存造型参数'],
+ info:['How to print','如何打印'],lengthMM:['Length','全长'],tipMM:['Tip diameter','杖尖直径'],
+ colourCount:['Colours','配色数'],test:['3D preview · Not yet sliced','三维预览 · 尚未切片']
+});
 const all=q=>Array.from(document.querySelectorAll(q)),one=q=>document.querySelector(q);
 const tabs=all('[role=tab]'),views=all('[data-view]'),leaves=all('.leaf'),controls=all('[data-page]'),canvas=one('#wand3d');
 let selected=0,lang=1,index=0,mode='full';

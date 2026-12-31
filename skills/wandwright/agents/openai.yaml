@@ -1,4 +1,4 @@
 interface:
   display_name: "杖匠 · 量身制杖"
-  short_description: "根据一贯的做法与取舍设计专属魔杖，提供三维赏杖和可选机型的双色榫接模型"
-  default_prompt: "用 $wandwright 按我一贯的做事习惯和取舍设计一根原创魔杖，写一份制杖手记，在展示页里提供拓竹机型和 AMS 选择，并准备分色榫接模型。"
+  short_description: "从日常取舍设计专属魔杖，直接打开三维展示页，可选拓竹机型与分色打印方式"
+  default_prompt: "用 $wandwright 根据以往对话为我设计一根专属魔杖，写好制杖手记，直接打开展示页并把链接发给我。"
