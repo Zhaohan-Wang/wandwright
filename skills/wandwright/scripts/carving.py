@@ -87,10 +87,15 @@ def carve(p):
     if not all(a[0]<b[0] for a,b in zip(knots,knots[1:])):
         raise ValueError('Separate the guard and cuff stations or lengthen the grip')
     radius=spline(knots)
+    binding=p.get('paint') or {}
+    features=binding.get('features',[]) if binding.get('style')=='structure' else []
+    scores=[] if features else None
+    if features and not p.get('loft'):
+        from native_colour import score
     loft=None
     if p.get("loft") is not None:
         from loft import make
-        loft=make(p,B,A,H)
+        loft=make(p,B,A,H,scores)
     direct=bool(p.get('paint') and p['paint']['style']!='slant')
     def shear(s):
         if direct:return 0.
@@ -275,8 +280,11 @@ def carve(p):
                 continue
             if loft:
                 verts.append((x,b*cos(t),b*sin(t)))
+                if features:scores.append((0.,0.))
                 continue
-            r=scale*(b+(field(s,t,b) if field else ornament(s,t)))
+            delta=field(s,t,b) if field else ornament(s,t)
+            if features:scores.append(score(p,features,s,delta,B,A,H))
+            r=scale*(b+delta)
             y=r*cos(t)+e*cos(.078*s+origin)
             z=r*sin(t)+e*sin(.078*s+origin)
             verts.append((x,y,z))
@@ -294,6 +302,16 @@ def carve(p):
                 continue
             a=idx(j,i);b=idx(j,i+1)
             tri(a,b,b+N,c);tri(a,b+N,a+N,c)
+    if features:
+        from structure import face_ids
+        colors=face_ids(faces,scores,.74-.71*binding.get('width',.56))
+        if 'collar' in features:
+            # The shoulder begins and ends exactly on the construction loops.
+            bit=1<<features.index('collar')
+            for k,(i,_,_) in enumerate(faces):
+                if A<=stations[i//N]<H:colors[k]|=bit
+                else:colors[k]&=~bit
+    body_end=len(faces)
     if pierce:
         # Trace the oriented rim and pair it with the reflected rim.
         lip=[(entry,i) for i in range(-cut,cut)]
@@ -303,6 +321,7 @@ def carve(p):
         for (j,i),(k,l) in zip(lip,lip[1:]+lip[:1]):
             a=idx(j,i);b=idx(k,l);c=idx(k,N//2-l);d=idx(j,N//2-i)
             tri(a,b,c,palette(0));tri(a,c,d,palette(0))
+    tunnel_end=len(faces)
     outer=0
     # Both seals are sculpted directly into the same closed cap.
     seed=p['seal_style']=='seed'
@@ -329,6 +348,13 @@ def carve(p):
     for i in range(N):
         j=(i+1)%N
         tri(outer+i,a,outer+j,palette(0));tri(last+i,last+j,a+1,palette(L))
+    if features:
+        tunnel=1<<features.index('tunnel') if 'tunnel' in features else 0
+        seal=1<<features.index('seal') if 'seal' in features else 0
+        colors[body_end:tunnel_end]=[tunnel]*(tunnel_end-body_end)
+        colors[tunnel_end:]=[seal]*(len(colors)-tunnel_end)
+        # Last pair of fans alternates pommel and tip.
+        for k in range(len(colors)-2*N+1,len(colors),2):colors[k]=0
     if pierce:
         use=sorted({v for face in faces for v in face})
         remap={v:i for i,v in enumerate(use)}

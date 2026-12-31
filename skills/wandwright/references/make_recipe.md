@@ -20,7 +20,7 @@ python3 -B scripts/make_recipe.py "配方.json" "本次制杖" --model A1
 python3 -B scripts/make_recipe.py "分件配方.json" "分件制杖" --model A1 --no-ams
 ```
 
-例如，将 `{"base":"06"}` 保存为 `分件配方.json` 即可复用第 06 款原有的平肩分界。`rings` 对应平肩，`slant` 对应斜肩。若配方采用藤蔓或花瓣等表面图案，脚本会停止并说明原因。更换图案或切换到接缝分色会改变外形和色界，需要在[重组设计](remix.md)中另作选择。
+例如，将 `{"base":"06"}` 保存为 `分件配方.json` 即可复用第 06 款原有的平肩分界。`rings` 对应平肩，`slant` 对应斜肩。若配方用 `structure` 沿浮雕、棱线或接枝分色，或明确还原旧表面图案，无 AMS 模式会停止并说明原因。切换到接缝分色会改变外形和色界，需要在[重组设计](remix.md)中另作选择。
 
 ## 找不到本机软件时
 

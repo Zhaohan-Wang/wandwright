@@ -31,6 +31,7 @@ def read(path):
 
 def build(source, out):
     data = {}
+    parts = read(HERE / "parts.json")
     for no, name in read(HERE / 'index.json').items():
         directory = source / 'proofs' / no
         design = read(REF / 'collection' / (no + '.json'))
@@ -40,7 +41,9 @@ def build(source, out):
             raise ValueError('Incomplete check for ' + no)
         h, m = divmod(round(report['seconds'] / 60), 60)
         entry = {k: design[k] for k in ('band', 'crown', 'shoulder', 'length', 'colors', 'paint')}
-        data[no] = dict(entry, name=name, bend=design.get('bend', 0), curve=design.get('curve','straight'),
+        if len(parts[no]) != len(design['paint'].get('features', ['rings'])):
+            raise ValueError('Incorrect tag count '+no)
+        data[no] = dict(entry, name=name, parts=parts[no], bend=design.get('bend', 0), curve=design.get('curve','straight'),
                         crest=design.get('crest', 1), phase=design.get('phase', 0), tip=design.get('tip', 5),
                         stats=f"A1 整杖 · {h}h {m:02}min · {report['grams']:.0f} g · 换料 {report['slicer_filament_changes']} 次",
                         mesh=encoded((source / 'low' / (no + '.bin')).read_bytes()),

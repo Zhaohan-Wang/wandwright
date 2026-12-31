@@ -161,14 +161,11 @@
   "bend": 0,
   "section": "round",
   "paint": {
-    "style": "flute",
-    "start": 0.01,
-    "stop": 0.211,
-    "repeat": 6,
-    "width": 0.36,
-    "turns": -0.21,
-    "phase": 0,
-    "rim": 0,
-    "cap": 0
+    "style": "structure",
+    "features": [
+      "layer:0",
+      "layer:1"
+    ],
+    "width": 0.47
   }
 }

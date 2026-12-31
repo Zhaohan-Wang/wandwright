@@ -32,14 +32,11 @@
   "finial": "obelisk",
   "crest": 1.01,
   "paint": {
-    "style": "cuff",
-    "start": 0.282,
-    "stop": 0.369,
-    "repeat": 2,
-    "width": 0.4,
-    "turns": 0,
-    "cap": 0.093,
-    "rim": 0,
-    "phase": 180
+    "style": "structure",
+    "features": [
+      "graft",
+      "collar"
+    ],
+    "width": 0.39
   }
 }

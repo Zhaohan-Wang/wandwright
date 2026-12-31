@@ -454,15 +454,12 @@
     ]
   },
   "paint": {
-    "style": "seal",
-    "start": 0,
-    "stop": 0.097,
-    "repeat": 1,
-    "width": 0.6,
-    "turns": 0,
-    "cap": 0,
-    "rim": 0,
-    "phase": 180
+    "style": "structure",
+    "features": [
+      "layer:0",
+      "node:3"
+    ],
+    "width": 0.56
   },
   "crest": 1.0,
   "tilt": 42,

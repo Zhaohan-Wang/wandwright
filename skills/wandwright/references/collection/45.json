@@ -32,14 +32,11 @@
   "finial": "seahorse",
   "crest": 0.96,
   "paint": {
-    "style": "scale",
-    "start": 0.096,
-    "stop": 0.245,
-    "repeat": 5,
-    "width": 0.57,
-    "turns": 0,
-    "cap": 0.068,
-    "rim": 0,
-    "phase": 170
+    "style": "structure",
+    "features": [
+      "graft",
+      "ridge"
+    ],
+    "width": 0.51
   }
 }

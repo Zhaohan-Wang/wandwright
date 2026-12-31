@@ -224,14 +224,11 @@
   "bend": 0,
   "section": "round",
   "paint": {
-    "style": "key",
-    "start": 0.161,
-    "stop": 0.244,
-    "repeat": 4,
-    "width": 0.5,
-    "turns": 0,
-    "phase": 0,
-    "rim": 1.45,
-    "cap": 0.049
+    "style": "structure",
+    "features": [
+      "node:6",
+      "edges"
+    ],
+    "width": 0.3
   }
 }

@@ -87,7 +87,9 @@ def design(number, *, shaft=None, length=None, colors=None):
                         tip=tip*2, eye=0, eccentricity=0, finial="native",
                         loft={"stations":rows,"layers":layers},
                         colors=colors or ["#"+s for s in palette.split()],
-                        paint={"style":"petal"}))
+                        paint={"style":"structure",
+                               "features":["layer:0","layer:2" if number%2 else "layer:1"],
+                               "width":.61 if kind in ("pits","scales","runes") else .48}))
 
 
 def main():

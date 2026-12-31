@@ -27,9 +27,11 @@ class ComposeTest(unittest.TestCase):
                 brief = dict(BRIEF, length=length, seed=123, **dict(zip(compose.AXES, axes)))
                 designs = compose.compose(brief)
                 self.assertEqual(len(designs), 3)
-                self.assertEqual(len({p["paint"]["style"] for p in designs}), 3)
+                self.assertEqual(len({tuple(p["paint"]["features"]) for p in designs}), 3)
                 for i, design in enumerate(designs):
-                    self.assertIn(design["paint"]["style"], compose.PAINTS[i])
+                    self.assertEqual(design["paint"]["style"], 'structure')
+                    self.assertEqual(len(set(design["paint"]["features"])), 2)
+                    self.assertEqual(set(design["paint"]), {"style","features","width"})
                 manual = compose.compose(brief, no_ams=True)
                 self.assertEqual(manual, [dict(p, paint={"style":"rings"}) for p in designs])
                 for k in ("silhouette", "section", "curve", "motif"):
@@ -87,11 +89,11 @@ class ComposeTest(unittest.TestCase):
         from form import surface
         brief = dict(BRIEF, seed=8731, colors=BRIEF["colors"]+["#59664A"])
         designs = [*compose.compose(brief), compose.free_loft(brief)]
-        self.assertEqual(len({p["paint"]["style"] for p in designs}), 4)
+        self.assertEqual(len({str(p["paint"]) for p in designs}), 4)
         for i, design in enumerate(designs):
             with self.subTest(candidate=i):
                 if i < 3:
-                    self.assertGreater(design["paint"]["rim"], 1)
+                    self.assertEqual(len(design["paint"]["features"]), 2)
                 _, faces, colors = surface(design)
                 self.assertEqual(len(colors), len(faces))
                 self.assertEqual(set(colors), {0, 1, 2})

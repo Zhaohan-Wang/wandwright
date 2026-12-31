@@ -454,15 +454,12 @@
     ]
   },
   "paint": {
-    "style": "crown",
-    "start": 0,
-    "stop": 0.128,
-    "repeat": 5,
-    "width": 0.46,
-    "turns": 0,
-    "cap": 0,
-    "rim": 0,
-    "phase": 170
+    "style": "structure",
+    "features": [
+      "node:4+7",
+      "layer:2"
+    ],
+    "width": 0.42
   },
   "crest": 1.0,
   "tilt": 42,

@@ -11,7 +11,7 @@ import sys
 sys.dont_write_bytecode = True
 from finial import TERMINALS
 from form import checked, place, ramp, spline, surface, verify
-from paint import JOINTS, STYLES
+from paint import JOINTS
 
 COLLECTION = Path(__file__).resolve().parents[1] / "references" / "collection"
 CARVED = ("tracery", "meridian", "laurel")
@@ -114,7 +114,7 @@ def _fit(p):
 
 def remix(base: dict, *, shaft=None, paint=None, colors=None, length=None,
           grip=1., bend=None, curve=None, section=None, crest=None, finial=None,
-          relief=1.):
+          relief=1., carve=None):
     """Return an independent JSON-compatible design. The inputs stay unchanged."""
     if type(base) is not dict:
         raise ValueError("底稿必须为设计对象")
@@ -131,6 +131,19 @@ def remix(base: dict, *, shaft=None, paint=None, colors=None, length=None,
             p["loft"] = _splice(p["loft"], donor["loft"])
         for key in ("curve", "bend", "section", "reach", "shaft_turns", "tip"):
             p[key] = donor[key]
+    if carve is not None:
+        # Edit a relief layer on the assembled loft, never a colour overlay.
+        slots={"count":3, "turns":4, "depth":5, "phase":6}
+        if (not loft or type(carve) is not dict or type(carve.get("layer")) is not int
+                or not 0<=carve["layer"]<len(p["loft"]["layers"]) or len(carve)<2
+                or set(carve)-{"layer"}-slots.keys()):
+            raise ValueError("指定一层现有浮雕，再修改实际的数量、旋转、深度或朝向")
+        row=p["loft"]["layers"][carve["layer"]]
+        for key,slot in slots.items():
+            if key in carve:
+                _limit(key,carve[key],*{"count":(1,16),"turns":(-6,6),
+                                        "depth":(-2.2,2.2),"phase":(-360,360)}[key])
+                row[slot]=carve[key]
     if length is not None:
         _limit("length", length, 250, 330)
         p["length"] = length
@@ -201,22 +214,22 @@ def verify_design(spec, model="P1S"):
 
 
 def _paint(args, base):
-    choice = args.paint
-    updates = {k: getattr(args, k) for k in ("start", "stop", "repeat", "width",
-               "phase", "turns", "rim", "cap") if getattr(args, k) is not None}
-    if choice is None and not updates:
+    if args.paint in JOINTS:
+        if args.feature or args.width is not None:
+            raise ValueError("实体接缝不接受雕刻选择或纹宽")
+        return {"style":args.paint}
+    if args.paint is None and not args.feature and args.width is None:
         return None
-    if choice in STYLES:
-        source = {"style": choice}
-    else:
-        source = (load_design(choice) if choice else base).get("paint") or {"style": "slant"}
-    if source["style"] in JOINTS and updates:
-        raise ValueError("rings 和 slant 按实体接缝分色，不能设置表面涂色参数")
-    return {**source, **updates}
+    rule=base.get("paint") or {}
+    parts=args.feature or rule.get("features")
+    if not parts:
+        raise ValueError("请先用 --feature 指定底稿上的结构")
+    return dict(style="structure",features=parts,
+                width=rule.get("width",.56) if args.width is None else args.width)
 
 
 RECIPE_KEYS = frozenset(("base", "shaft", "paint", "colors", "length", "grip",
-                         "bend", "curve", "section", "crest"))
+                         "bend", "curve", "section", "crest", "carve"))
 
 
 def from_recipe(recipe):
@@ -231,6 +244,9 @@ def from_recipe(recipe):
         elif key in ("curve", "section"):
             if type(value) is not str:
                 raise ValueError(f"{key} 必须是文字选项")
+        elif key=="carve":
+            if type(value) is not dict:
+                raise ValueError("carve 必须是雕刻参数对象")
         elif key in ("paint", "colors"):
             if type(value) is not (dict if key == "paint" else list):
                 raise ValueError("paint 必须为分色对象，colors 必须为颜色数组")
@@ -263,7 +279,9 @@ def _from_args(args):
     colors = args.colors
     if colors and len(colors) == 1 and not colors[0].startswith("#"):
         colors = load_design(colors[0])["colors"]
-    return remix(base, shaft=load_design(args.shaft) if args.shaft else None,
+    changes={k:getattr(args,k) for k in ("layer","count","turns","phase","depth")
+             if getattr(args,k) is not None}
+    return remix(base, carve=changes or None, shaft=load_design(args.shaft) if args.shaft else None,
                  paint=_paint(args, base), colors=colors, length=args.length,
                  grip=1. if args.grip is None else args.grip,
                  bend=args.bend, curve=args.curve, section=args.section,
@@ -277,12 +295,13 @@ def main():
     parser.add_argument("base", nargs="?", help="Collection ID or local design JSON")
     parser.add_argument("output", type=Path, help="New design JSON")
     parser.add_argument("--shaft", help="Collection ID or design JSON of the same type")
-    parser.add_argument("--paint", help="Collection ID, design JSON, or paint style")
+    parser.add_argument("--paint", choices=("structure", *JOINTS), help="Select geometry or an assembly seam")
+    parser.add_argument("--feature", action="append", help="Target a real feature, repeat once for a second part")
     parser.add_argument("--colors", nargs="+", help="Collection ID, design JSON, or #RRGGBB values")
-    for name in ("length", "grip", "bend", "crest", "relief", "start", "stop",
-                 "width", "phase", "turns", "rim", "cap"):
+    parser.add_argument("--layer", type=int, help="Index of the actual loft layer to edit, starting at 0")
+    parser.add_argument("--count", type=int, help="Number of physical relief elements on that layer")
+    for name in ("length", "grip", "bend", "crest", "relief", "width", "turns", "phase", "depth"):
         parser.add_argument("--"+name, type=float)
-    parser.add_argument("--repeat", type=int)
     parser.add_argument("--finial", choices=("native", *TERMINALS))
     parser.add_argument("--curve", choices=("straight", "arc", "wave", "crook", "helix"))
     parser.add_argument("--section", choices=("round", "triad", "diamond", "nodes", "reed"))

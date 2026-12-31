@@ -33,14 +33,11 @@
   "finial": "coral",
   "crest": 0.96,
   "paint": {
-    "style": "wave",
-    "start": 0.223,
-    "stop": 0.38,
-    "repeat": 3,
-    "width": 0.32,
-    "turns": 0,
-    "cap": 0.081,
-    "rim": 0,
-    "phase": 180
+    "style": "structure",
+    "features": [
+      "graft",
+      "collar"
+    ],
+    "width": 0.51
   }
 }

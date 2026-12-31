@@ -39,9 +39,20 @@ input[type=color]::-moz-color-swatch{border-radius:9px;border:1px solid #ffffff3
 .tile b{position:absolute;left:14px;top:12px;color:#d8c69d;font:13px Georgia;letter-spacing:.1em}.tile div{position:absolute;left:15px;bottom:12px;right:14px;display:flex;align-items:center;justify-content:space-between;font-size:14px}.tile em{color:#a9adc1;font-size:12px;font-style:normal}
 .foot{padding-bottom:38px;color:#9ca1af;font-size:12px}#restore{color:var(--gold)}.row{gap:9px}.row select{flex:1}.foot a{color:#c8bbec}
 dialog{border:1px solid var(--fine);border-radius:18px;background:#181c28;color:var(--paper);max-width:min(460px,94vw);padding:26px}dialog p{margin:18px 0;line-height:1.9;color:#dad8e1}dialog code{display:block;user-select:all;word-break:break-all;color:#e6c797;line-height:1.65;background:#11151e;padding:13px;border-radius:12px}dialog::backdrop{background:#060913ab}
-summary{cursor:pointer;color:#c7badf;font-size:13px;margin:15px 0 8px}summary::marker{color:var(--gold)}[hidden]{display:none!important}
+#fields{margin:21px 0}.line{margin:15px 0}.pigments{margin-top:25px}
+#colors label{display:flex;align-items:center;gap:9px;min-width:0;flex:1;font-size:13px;color:#d0ced8;white-space:nowrap}
+#colors input{min-width:0}
+#paint{display:flex;flex:1;gap:5px;align-items:stretch;min-width:0}
+#paint span{color:var(--gold);line-height:35px}
+#paint button{flex:1 1 auto;padding:4px 7px;min-height:35px;border-radius:12px;font-size:12px;border:1px solid #ffffff25;background:#1e2230;color:#e7e6f0;line-height:1.35}
+#paint button[aria-pressed=true]{background:#e6d5bc;color:#191626;border-color:transparent}
+#paint button:hover{border-color:var(--gold)}
+.title{max-width:calc(100% - 54px)}.title p{line-height:1.7}
+.tile div{gap:6px}.tile em{text-align:right;max-width:58%;line-height:1.35}
+[hidden]{display:none!important}
 @media(max-width:1060px){#gallery{grid-template-columns:repeat(4,1fr)}#hint{display:none}.title{left:22px}main{grid-template-columns:minmax(0,1fr) 320px}aside{padding:21px 18px}.controls button{padding-inline:11px}.controls{gap:5px}}
-@media(max-width:790px){header{height:58px}header small{display:none}header .eyebrow{font-size:14px}main{grid-template-columns:1fr}#stage{min-height:410px}aside{border:0;padding:19px}.title{top:19px}.controls{bottom:52px;gap:4px;left:4px;right:4px}.controls button,.toggle button{font-size:12px;min-height:31px;padding:6px 10px}#stats{bottom:17px;font-size:11px}.line{margin:12px 0}.top{align-items:flex-start;flex-direction:column}#shelf{padding-top:24px}#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{height:142px}.tile div{font-size:13px;left:10px;right:10px}.foot{display:block}.toggle{gap:5px}.tile img{width:99%;left:1%}}
+@media(max-width:790px){#fields{margin:14px 0}.pigments{margin-top:18px}.tile div{display:block;line-height:1.5;bottom:7px}.tile em{display:block;max-width:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.tile img{top:39%}header{height:58px}header small{display:none}header .eyebrow{font-size:14px}main{grid-template-columns:1fr}#stage{min-height:410px}aside{border:0;padding:19px}.title{top:19px}.controls{bottom:52px;gap:4px;left:4px;right:4px}.controls button,.toggle button{font-size:12px;min-height:31px;padding:6px 10px}#stats{bottom:17px;font-size:11px}.line{margin:12px 0}.top{align-items:flex-start;flex-direction:column}#shelf{padding-top:24px}#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{height:142px}.tile div{font-size:13px;left:10px;right:10px}.foot{display:block}.toggle{gap:5px}.tile img{width:99%;left:1%}}
+@media(max-width:380px){.controls button{padding-inline:7px}.controls{gap:3px}main{grid-template-columns:minmax(0,1fr)}header .eyebrow{letter-spacing:.13em}.title{left:15px;max-width:calc(100% - 28px)}.title p{font-size:12px}#paint button{padding-inline:4px}.line{gap:7px}aside{padding:15px}#stats{font-size:10px}}
 </style></head><body>
 <div class="wrap"><header><div class="eyebrow">WANDWRIGHT</div><small>魔 杖 试 制 室</small><nav><button id="jump">全部款式 ↓</button><button id="guide">制杖说明</button></nav></header>
 <main id="lab">
@@ -52,31 +63,23 @@ summary{cursor:pointer;color:#c7badf;font-size:13px;margin:15px 0 8px}summary::m
 <aside><div class="flex"><h2>调校造型</h2><div class="flex"><button id="draw">试个组合</button><button id="reset">还原</button></div></div>
 <div id="fields">
 <div class="line"><label for="shaft">杖身</label><select id="shaft"></select></div>
-<div class="line"><label for="paint">分色</label><select id="paint"></select></div>
 <div class="line"><label for="length">全长</label><input id="length" type="range" min="254" max="330" step=".05"><output></output></div>
 <div class="line"><label for="grip">握柄</label><input id="grip" type="range" min=".85" max="1.15" step=".01"><output></output></div>
 <div class="line"><label for="bend">弯曲</label><input id="bend" type="range" min="0" max="10" step=".01"><output></output></div>
 <div class="line"><label for="crest">冠高</label><input id="crest" type="range" min=".85" max="1.15" step=".01"><output></output></div>
-<div class="line"><label for="start">起点</label><input id="start" type="range" min="0" max=".92" step=".001"><output></output></div>
-<div class="line"><label for="stop">终点</label><input id="stop" type="range" min=".028" max="1" step=".001"><output></output></div>
-<div class="line"><label for="repeat">纹样数</label><input id="repeat" type="range" min="1" max="10"><output></output></div>
-<div class="line"><label for="width">纹宽</label><input id="width" type="range" min=".12" max=".88" step=".01"><output></output></div>
-<div class="line"><label>耗材</label><div id="colors"><input type="color" id="body" aria-label="主色"><input type="color" id="accent" aria-label="辅色"></div></div>
-<details><summary>精调曲线与分色</summary>
 <div class="line"><label for="curve">轴线</label><select id="curve"><option value="straight">直线</option><option value="arc">弧线</option><option value="wave">波形</option><option value="crook">反钩</option><option value="helix">螺旋</option></select></div>
-<div class="line"><label for="turns">旋转</label><input type="range" min="-3" max="3" step=".01" id="turns"><output></output></div>
-<div class="line"><label for="phase">朝向</label><input type="range" min="-360" max="360" step="1" id="phase"><output></output></div>
-<div class="line"><label for="rim">描边</label><input type="range" min="0" max="4" step=".01" id="rim"><output></output></div>
-<div class="line"><label for="cap">尾色</label><input type="range" min="0" max=".27" step=".001" id="cap"><output></output></div>
-</details>
+<div class="pigments">
+<div id="colors"><label>主色<input type="color" id="body" aria-label="主色"></label><label>辅色<input type="color" id="accent" aria-label="辅色"></label></div>
+<div class="line"><label id="partLabel">辅色部位</label><div id="paint" role="group" aria-labelledby="partLabel"></div></div>
+</div>
 </div><button id="save">保存配方 ↓</button><p class="note" id="notice"></p></aside></main>
 <section id="shelf"><div class="top"><h2>造型图谱 <span id="count"></span></h2><div class="toggle" id="filters"></div></div><div id="gallery"></div></section>
 <div class="foot"><span>三维预览使用轻量网格，调整结果为近似示意。实际打印前请重建并检查切片。</span><a href="https://github.com/Zhaohan-Wang/wandwright" target="_blank" rel="noopener">GitHub ↗</a></div></div>
 <dialog id="help"><div class="flex"><h2>把配方做成魔杖</h2><button id="close" class="pill">关闭</button></div>
-<p>点击款式选定握柄，再从同类款式里借一段杖身。拖动模型查看另一侧，试试隐藏颜色后还能否认出它。</p>
+<p>选定握柄后，试试「握柄」视角和「同色看形」。辅色沿雕刻、接枝或实体接缝分布。有两处可选时，点部位名可单独上色，选「两处」可同时保留。更换杖身会沿用当前握柄的分色。</p>
 <p>按「保存配方」下载 JSON。将文件交给已安装 Wandwright 的 Codex，附上下面这句话。</p>
 <code>请用 $wandwright 读取这份魔杖配方，按选定机型生成 3MF，检查自交和切片。不要启动打印。</code>
-<p>整套工程包按编号提供原款。改过参数的配方需要重新建模。平接环可以按颜色拆件，其他纹样需要 AMS。预览中的用时仅对应原款与 A1 默认整杖切片。</p></dialog>
+<p>整套工程包按编号提供原款。改过参数的配方需要重新建模。标有「实体接缝」的款式可以按颜色拆件，其他双色款需要 AMS。预览中的用时仅对应原款与 A1 默认整杖切片。</p></dialog>
 <script type="application/json" id="data">{{DATA}}</script>
 <script type="text/plain" id="licenses">{{LICENSES}}</script>
 <script>{{SCRIPT}}</script></body></html>

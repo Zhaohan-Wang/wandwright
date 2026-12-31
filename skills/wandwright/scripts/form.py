@@ -74,13 +74,22 @@ def spline(rows):
         return y[k]+(y[k+1]-y[k])*u*u*(3-2*u)+h*u*(1-u)*((1-u)*ms[k]-u*ms[k+1])
     return f
 
-def surface(spec):
+def surface(spec, *, parts=False):
     p=checked(spec)
     V,F,C=_body(p)
     if p['finial']!='native':
         from finial import sculpt
         V,F,C=sculpt(V,F,C,p)
-    if p['paint'] and p['paint']['style'] not in ('slant','rings'):
+    if p['paint'] and p['paint']['style']=='structure':
+        used=set(C)
+        for i,feature in enumerate(p['paint']['features']):
+            if not any(k & (1<<i) for k in used):
+                raise ValueError('No material faces for feature '+feature+' on this geometry')
+        if not parts:
+            # The two features may meet. The later, more specific inlay wins.
+            lut=(0,1,2,2) if len(p['colors'])==3 else (0,1,1,1)
+            C=[lut[k] for k in C]
+    elif p['paint'] and p['paint']['style'] not in ('slant','rings'):
         from paint import colour
         C=colour(p,V,F)
     if p['curve']=='straight' and p['section']=='round':

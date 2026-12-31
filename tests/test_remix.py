@@ -146,6 +146,32 @@ class RemixTest(unittest.TestCase):
             self.assertEqual(json.loads(report.getvalue())["model"], "A1")
             self.assertEqual(remix.load_design(output), remix.from_recipe(data))
 
+    def test_carve_changes_the_underlying_mesh_and_its_material(self):
+        from loft import make
+        from math import hypot, pi
+        from remix import from_recipe
+
+        def profile(spec):
+            brush=[]
+            p=checked(spec)
+            mid=p["length"]*p["shoulder"]
+            section=make(p,p["band"],mid-p["crown"]/2,mid+p["crown"]/2,brush)(.20*p["length"])
+            radius=[hypot(*section(i*pi/720)) for i in range(1440)]
+            hits=[level[0]>.4 for level in brush]
+            return radius,sum(hit and not hits[i-1] for i,hit in enumerate(hits))
+
+        base=from_recipe(dict(base="08"))
+        modified=from_recipe(dict(base="08",carve=dict(layer=0,count=8,turns=.25,depth=1.1)))
+        self.assertEqual(base["paint"],modified["paint"])
+        original,a=profile(base)
+        edited,b=profile(modified)
+        self.assertEqual((a,b),(5,8))
+        self.assertNotEqual(original,edited)
+        for key in (dict(layer=0),dict(layer=0,count=2.5),dict(layer=0,depth=0),
+                    dict(layer=0,unknown=1),dict(layer=60,phase=70),dict(layer=-1,count=5)):
+            with self.assertRaises(ValueError):
+                from_recipe(dict(base="08",carve=key))
+
     def test_cli_paths_ids_and_verify(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
@@ -157,12 +183,17 @@ class RemixTest(unittest.TestCase):
             out = folder/"new.json"
             cmd = [sys.executable, "-B", str(ROOT/"scripts"/"remix.py"),
                    str(folder/"21.json"), str(out), "--shaft", str(folder/"28.json"),
-                   "--paint", "vine", "--start", ".08", "--stop", ".38",
-                   "--repeat", "5", "--colors", "#123456", "#BBAA99", "--check"]
+                   "--feature", "layer:0", "--feature", "layer:2",
+                   "--width", ".59", "--colors", "#123456", "#BBAA99", "--check"]
             result = subprocess.run(cmd, capture_output=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue(json.loads(result.stdout)["closed"])
-            self.assertEqual(remix.load_design(out)["paint"]["repeat"], 5)
+            self.assertEqual(remix.load_design(out)["paint"],dict(style="structure",features=["layer:0","layer:2"],width=.59))
+            for style in ("vine", "27"):
+                bad=[*cmd[:4], "--paint", style]
+                bad[3]=str(folder/"foreign.json")
+                self.assertNotEqual(subprocess.run(bad,capture_output=True).returncode,0)
+                self.assertFalse((folder/"foreign.json").exists())
             previous = out.read_bytes()
             self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
             self.assertEqual(previous, out.read_bytes())

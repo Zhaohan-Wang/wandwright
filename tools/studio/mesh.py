@@ -8,7 +8,7 @@ Then run
 
 Each low/NN.bin uses untransformed model coordinates in millimetres. The
 little-endian layout is uint32 vertex and triangle counts, float32 XYZ
-triples, uint16 triangle index triples and a uint8 palette index per face.
+triples, uint16 triangle index triples and a uint8 feature bit mask per face.
 These reduced meshes are for interactive previews only.
 """
 import argparse
@@ -56,7 +56,12 @@ def encode(spec):
     import numpy as np
     from form import surface
 
-    vertices, faces, colours = surface(spec)
+    vertices, faces, colours = surface(spec, parts=True)
+    if spec['paint']['style']=='structure':
+        for i,feature in enumerate(spec['paint']['features']):
+            size=sum(1 for x in colours if x & (1<<i))
+            if size<100:
+                raise ValueError(f"Missing or too small {feature} on {spec['paint']} ({size} faces)")
     # Assign a shared ID to each material. Manifold preserves these regions
     # across collapses and returns the ID for each new triangle.
     mesh = mf.Mesh64(

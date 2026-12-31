@@ -33,14 +33,11 @@
   "finial": "antler",
   "crest": 0.93,
   "paint": {
-    "style": "crown",
-    "start": 0.049,
-    "stop": 0.143,
-    "repeat": 4,
-    "width": 0.55,
-    "turns": 0,
-    "cap": 0.062,
-    "rim": 0,
-    "phase": 180
+    "style": "structure",
+    "features": [
+      "graft",
+      "boss"
+    ],
+    "width": 0.43
   }
 }

@@ -29,15 +29,12 @@
   "finial": "wing",
   "crest": 0.97,
   "paint": {
-    "style": "seal",
-    "start": 0,
-    "stop": 0.144,
-    "repeat": 1,
-    "width": 0.4,
-    "turns": 0,
-    "cap": 0,
-    "rim": 0,
-    "phase": 170
+    "style": "structure",
+    "features": [
+      "graft",
+      "crown"
+    ],
+    "width": 0.44
   },
   "curve": "arc",
   "section": "reed",

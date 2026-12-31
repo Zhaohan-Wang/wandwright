@@ -69,7 +69,7 @@ def detail(kind,n,a,u,axial):
     return max(chevron,side)
 
 
-def make(p,B,A,H):
+def make(p,B,A,H,scores=None):
     """One axial lookup per ring, then an angular field per vertex."""
     rows=p['loft']['stations']
     dims=[spline([(r[0],r[j]) for r in rows]) for j in range(1,7)]
@@ -78,6 +78,9 @@ def make(p,B,A,H):
     T=p['tip']/2
     multi=len(p['colors'])>1 and (not p.get('paint') or p['paint']['style'] in ('slant','rings'))
     seams=((B,p['diameter']/2+.50),(A,p['throat']/2),(H,5.56))
+    from structure import bindings
+    bound=bindings(p) if scores is not None else None
+    targets,nodes,edges=bound or ({},[],0)
     def ring(s):
         u=s/L
         ry,rz,m,roll,dy,dz=(fn(u) for fn in dims)
@@ -93,17 +96,38 @@ def make(p,B,A,H):
                     gain*=ramp(.65,falloff,abs(delta))
                     fixed=rad
         active=[]
-        for a,b,k,n,w,h,phase in layers:
+        fixed_bits=0
+        for lo,hi,bit in nodes:
+            if lo<=u<=hi:fixed_bits|=bit
+        for index,(a,b,k,n,w,h,phase) in enumerate(layers):
             if a<u<b:
                 v=(u-a)/(b-a)
                 env=ramp(0,.085,v)*ramp(1,.915,v)
-                active.append((k,n,radians(phase)+TAU*w*v,h*env,v,(u-a)*L))
+                active.append((k,n,radians(phase)+TAU*w*v,h*env,v,(u-a)*L,targets.get(index,0),env))
         roll=radians(roll)
         def section(t):
             q=t-roll
             r=(abs(cos(q)/ry)**m+abs(sin(q)/rz)**m)**(-1/m)
-            for k,n,phase,h,v,x in active:
-                r+=h*detail(k,n,n*(t-phase),v,x)
+            first=float(fixed_bits&1)
+            second=float(bool(fixed_bits&2))
+            for k,n,phase,h,v,x,tag,env in active:
+                value=detail(k,n,n*(t-phase),v,x)
+                r+=h*value
+                if tag:
+                    # A negative cut colours its recessed floor, not its shoulders.
+                    strength=max(0.,min(1.,value*env*gain))
+                    if tag==1:first=strength
+                    else:second=strength
+            # The grip edge ends on the distal shoulder loop H. Never
+            # colour the rest of a square shaft or its replacement.
+            if edges and s<=H and m>2.5:
+                # The corner of the current rolled superellipse is where its
+                # normal changes sides. Track both unequal radii and roll.
+                y,z=abs(cos(q)/ry),abs(sin(q)/rz)
+                turn=(min(y,z)/max(y,z))**((m-1)*.64)*gain
+                if edges==1:first=turn
+                else:second=turn
+            if scores is not None:scores.append((first,second))
             r=fixed+(r-fixed)*gain
             if r<2.12:raise ValueError('Reduce relief depth or thicken this station')
             return r*cos(t)+dy*gain,r*sin(t)+dz*gain

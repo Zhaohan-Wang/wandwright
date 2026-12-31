@@ -215,14 +215,11 @@
   "bend": 0,
   "section": "nodes",
   "paint": {
-    "style": "arches",
-    "start": 0.13,
-    "stop": 0.302,
-    "repeat": 5,
-    "width": 0.66,
-    "turns": 0,
-    "phase": 0,
-    "rim": 2.1,
-    "cap": 0
+    "style": "structure",
+    "features": [
+      "layer:0",
+      "node:4"
+    ],
+    "width": 0.71
   }
 }

@@ -8,13 +8,13 @@
 python3 -B scripts/remix.py --recipe 配方.json 造型.json --check --model A1
 ```
 
-`--recipe` 可简写为 `-r`。配方只需指定底稿，例如 `{"base":"21"}`。下面的例子沿用 01 的握柄，换上 02 的杖身，再让五片浅金色花瓣从蓝黑色握柄上展开。
+`--recipe` 可简写为 `-r`。配方只需指定底稿，例如 `{"base":"21"}`。下面的例子沿用 01 的握柄，换上 02 的杖身，让浅金色只进入盘面刻槽和肩部隆起。
 
 ```json
 {
   "base": "01",
   "shaft": "02",
-  "paint": {"style": "petal", "start": 0.04, "stop": 0.26, "repeat": 5},
+  "paint": {"style": "structure", "features": ["layer:1", "node:14"], "width": 0.52},
   "colors": ["#112233", "#CCA988"],
   "length": 298.45,
   "grip": 1,
@@ -25,20 +25,22 @@ python3 -B scripts/remix.py --recipe 配方.json 造型.json --check --model A1
 }
 ```
 
-以上十项是配方允许的全部字段。除 `base` 外均可省略。`base` 和 `shaft` 只接受 `"01"` 到 `"54"` 的两位字符串，到技能内的 `references/collection` 读取。配方内不接受文件路径、重复字段、空值或额外指令。使用配方时只可同时指定输出位置、`--check` 和 `--model`。还原后如要手调，再把完整造型 JSON 用作底稿。
+还可以指定下文的 `carve` 修改实体雕刻。这十一项是配方允许的全部字段。除 `base` 外均可省略。`base` 和 `shaft` 只接受 `"01"` 到 `"54"` 的两位字符串，到技能内的 `references/collection` 读取。配方内不接受文件路径、重复字段、空值或额外指令。使用配方时只可同时指定输出位置、`--check` 和 `--model`。还原后如要手调，再把完整造型 JSON 用作底稿。
 
-## 从四根杖各取一个部分
+## 换杖身后，按实体重新选择分色部位
 
 ```bash
-python3 -B scripts/remix.py 21 造型.json --shaft 25 --paint 27 --colors 29 --grip 1.03 --length 298.45 --check
-python3 -B scripts/remix.py 造型.json 第二稿.json --paint vine --start 0.07 --stop 0.38 --repeat 5 --turns 0.32 --check
-python3 -B scripts/remix.py 41 饰冠稿.json --shaft 43 --finial antler --crest 1.03 --check --model A1
+python3 -B scripts/remix.py 21 造型.json --shaft 25 --feature node:5+8+11 --feature layer:1 --width 0.37 --colors 29 --grip 1.03 --length 298.45 --check --model A1
+python3 -B scripts/remix.py 造型.json 第二稿.json --feature node:5+8+11 --width 0.51 --check --model A1
+python3 -B scripts/remix.py 41 饰冠稿.json --shaft 43 --finial antler --crest 1.03 --feature graft --feature crown --check --model A1
 ```
 
-第一条用 21 的尾印和握柄、25 的杖身、27 的分色图案与 29 的耗材颜色。第二条直接读取第一条的输出。第三条演示更换接枝饰冠。普通命令行模式的底稿、`--shaft`、`--paint` 和 `--colors` 均可指定款号或本地完整设计文件。分色还可指定样式名，颜色可直接填写，例如 `--colors '#35271E' '#CA945C'`。
+第一条用 21 的尾印和握柄、25 的杖身与 29 的耗材颜色。沿曲竹的三处膨节和两道浅槽分色。第二条保留三处膨节的辅色，扩大到节点两侧，浅槽改回主色。第三条更换接枝饰冠，沿鹿角接边和肩上凸纹分色。
+
+普通命令行模式的底稿、`--shaft` 和 `--colors` 均可指定款号或本地完整设计文件。颜色可直接填写，例如 `--colors '#35271E' '#CA945C'`。分色必须选择本件上真实存在的结构。不要将款号、其他造型文件或独立图案传给 `--paint`。
 
 - **01 至 40** 是自由放样。两份设计在全长的 43% 至 50% 之间平滑过渡，插值半径、截面指数、旋转和轴偏移。原握柄的雕刻延伸到 47%，新杖身的雕刻从 46% 起接入。保留原有螺距，截面超过 48 个时优先精简对外形影响最小的点。拼接后雕刻超过 12 层时，先按[放样方法](compose.md)精简图层。
-- **41 至 54** 使用原生握柄和接枝饰冠。换杖身时保留握柄的雕刻风格和饰冠。两个类型都会从杖身取弯曲方式、弯曲量、截面、纹样延伸比例、旋转圈数及尖端直径。不能把自由放样直接拼接到原生握柄。分色和颜色可以跨类型选取。
+- **41 至 54** 使用原生握柄和接枝饰冠。换杖身时保留握柄的雕刻风格和饰冠。两个类型都会从杖身取弯曲方式、弯曲量、截面、纹样延伸比例、旋转圈数及尖端直径。不能把自由放样直接拼接到原生握柄。两类都可以借用其他款的颜色。分色使用各自的结构。
 
 ## 可调范围
 
@@ -53,18 +55,16 @@ python3 -B scripts/remix.py 41 饰冠稿.json --shaft 43 --finial antler --crest
 
 ## 调整分色
 
-`--paint` 直接填样式名时按该样式的默认值起步。只传位置或密度时沿用底稿图案。配方里的参数写在 `paint` 对象内，去掉命令行的双短横线。
-
-- 表面涂色有 `cuff`、`petal`、`wave`、`flame`、`key`、`vine`、`flute`、`braid`、`lattice`、`pearl`、`scale`、`arches`、`star`、`leaf`、`crown`、`seal`。这些样式适合带 AMS 的整杖。
-- `rings` 和 `slant` 按三处接缝分色。两者只接受 `style`，需要分件时另按[分色榫接](joinery.md)验证。切换到接缝分色会改变接口周围的实体轮廓。
-
-| 选项 | 含义与范围 |
+| 参数 | 用法 |
 | --- | --- |
-| `--start`、`--stop` | 从杖尾开始计的长度比例。起点为 0 至 0.92，终点为 0.02 至 1，至少相距 0.026。 |
-| `--repeat`、`--width` | 重复数为 1 至 10 的整数，宽度比例为 0.12 至 0.88。 |
-| `--turns`、`--phase` | 扭转 −3 至 3 圈，起始角 −360 至 360 度。 |
-| `--cap`、`--rim` | 尾部色块占全长的 0 至 0.27。边缘色带宽 0 至 4 毫米。 |
-| `--colors` | 分色设计使用两至三种互不相同的六位色值。三色表面涂色须保留至少 1 毫米的边缘色带。若底稿用 `rim=0`，切到三色时另传 `--rim 1.65`。 |
+| `--feature` | 指定一项，可再传一次指定第二项。传入后替换原有部位列表。只调 `--width` 时保留原有部位。可选值见[结构对照表](fabrication.md)。 |
+| `--width` | 0.10–0.95，未指定时沿用底稿，缺省 0.56。调大时降低浮雕取色的深度阈值，节点色也会向两侧扩大。完整接枝、端印和孔内壁按构造边界取色。 |
+| `--colors` | 两到三个不同的六位色值。双色时两项共用辅色。三色必须选两项，依次给它们分配第二色和第三色，检查两项均有可打印的色面。 |
+| `--paint` | 选 `structure` 时按本件结构着色，指定 `--feature` 即可进入此模式。需要沿实体接缝分色时选 `rings`，斜接用 `slant`。接缝模式不能传 `--feature` 或 `--width`，切换后按[分件工艺](joinery.md)重新检查轮廓。 |
+
+**按最后一次建模的结构取色。** 换杖身会截短、拼接浮雕层，有时还会精简截面表。`layer:1` 总是指最终 `loft.layers` 中第二层，`node:14` 则是最终 `loft.stations` 第十五行对应的局部膨起。先确认序号仍指向原先的纹路或节点。若雕刻已删去、孔已封闭、尾饰已换回实心，重新选部位。不要用固定位置的图案代替。
+
+想让色纹多出一股，改对应雕刻的股数。想让饰色转向，改真实棱线的扭转或截面转角。改完后重建网格，在同一视角下切换素色与双色，核对高光、刻槽、接边和色界能否对应。复做用户明确提供的旧配方时才保留其原有独立图案。只有款号时以当前目录里的版本为准。
 
 ## Python 调用
 
@@ -75,9 +75,26 @@ from remix import from_recipe, load_design, remix, verify_design
 
 original = from_recipe({"base": "21"})
 design = remix(original, shaft=load_design("25"),
-               paint=load_design("27")["paint"], colors=load_design("29")["colors"],
+               paint={"style":"structure", "features":["node:5+8+11","layer:1"], "width":0.37},
+               colors=load_design("29")["colors"],
                length=298.45, grip=1.03)
 report = verify_design(design, model="A1")
 ```
 
 `--check` 会实际生成网格，核对打印空间、闭合、退化面、用色和首层接触，检查通过后才写新文件。检查空间用的 `--model` 默认 P1S，可选 A1、X1C、H2C。它不替访客预选打印机。输出仍须按[本地制作](run.md)重新渲染、检查非相邻面自交、生成对应工程并逐台切片。
+
+## 同时修改雕刻与它的分色
+
+把 08 号的五根窗柱改成八根，在同一层上转四分之一圈。颜色仍沿着这八根立体窗柱走。这里的圈数、朝向、深度和重复数会改变实体网格，导出前重新切片。
+
+```bash
+python3 -B scripts/remix.py 08 八柱.json --layer 0 --count 8 --turns 0.25 --depth 1.1 --feature layer:0 --check --model A1
+```
+
+等价的简短配方可直接交给 make_recipe.py。
+
+```json
+{"base":"08","carve":{"layer":0,"count":8,"turns":0.25,"depth":1.1},"paint":{"style":"structure","features":["layer:0"],"width":0.71}}
+```
+
+只适用于自由放样。换杖身后按拼合稿的 `loft.layers` 从零数起。`count` 为 1–16 的整数，`turns` 为 −6 至 6 圈，`phase` 为 −360 至 360 度，`depth` 在 −2.2 至 2.2 毫米内，正值凸雕，负值下切。被选中的层不能零深度。先看实物尺寸下相邻凸纹是否分开，再确认切片里还能辨认每条色边。

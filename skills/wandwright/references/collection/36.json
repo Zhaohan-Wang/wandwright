@@ -454,15 +454,12 @@
     ]
   },
   "paint": {
-    "style": "vine",
-    "start": 0.11,
-    "stop": 0.304,
-    "repeat": 3,
-    "width": 0.47,
-    "turns": -0.61,
-    "cap": 0.032,
-    "rim": 0,
-    "phase": 180
+    "style": "structure",
+    "features": [
+      "layer:0",
+      "layer:1"
+    ],
+    "width": 0.54
   },
   "crest": 1.0,
   "tilt": 42,

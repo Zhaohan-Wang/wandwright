@@ -27,6 +27,12 @@ def sculpt(V, F, C, p):
     holes = set()
     blends = {}
     shade = C[0]
+    paint = p.get("paint")
+    if paint and paint["style"] == "structure":
+        # The saddle's shared rim delimits the material. Preserve raw feature
+        # indices until form.surface resolves the two- or three-filament palette.
+        tags = paint["features"]
+        shade = tags.index("graft") + 1 if "graft" in tags else 0
     root = .405*p['end']
 
     # Form a smooth saddle under the new neck. Even a deeply grooved original

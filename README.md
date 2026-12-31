@@ -6,7 +6,7 @@
 
 有人总会留几条路一起试，直到最后才肯收成一条。那根杖的两支细枝可以在掌根处并拢，往前只留一道脊。有人会把一件成品里最巧妙的一步带去做下一件事。那道细棱也可以在握柄上消失，隔了一段，又在杖身上出现。
 
-[安装教程](docs/INSTALL.md) · [54 款造型图谱](skills/wandwright/references/collection.md) · [下载离线参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.2.0/Wandwright-Studio.html) · [如何自由建模](skills/wandwright/references/sculpting.md) · [打印与分件](skills/wandwright/references/joinery.md)
+[安装教程](docs/INSTALL.md) · [54 款造型图谱](skills/wandwright/references/collection.md) · [下载离线参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.3.0/Wandwright-Studio.html) · [如何自由建模](skills/wandwright/references/sculpting.md) · [打印与分件](skills/wandwright/references/joinery.md)
 
 ## 在 Codex 中安装
 
@@ -26,9 +26,15 @@ $wandwright 按我平时做事的习惯，设计一根能打印的魔杖。
 
 选杖与手记可以先做。完整生成还需要 Python 3.10+、Blender、Bambu Studio、NumPy 与 Manifold3D。技能安装不会自动安装这些程序。详见[依赖检查、手动安装与第一次试用](docs/INSTALL.md)。
 
+## 颜色沿着实体结构走
+
+![同一模型从独立图案改为沿结构分色](docs/media/registration.webp)
+
+08 的金色从立体窗柱上起落，21 沿竹节的鼓包和凹槽取色，26 每片鳞的亮边跟着鳞脊弯曲。飞羽和莲瓣的边界则来自枝冠的实际接合面。变更雕刻数量、朝向和弯曲时，颜色与曲面一起更新。可选一个部位，或让一对部位共用一种辅色。
+
 ## 试一段不同的杖身
 
-[下载离线工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.2.0/Wandwright-Studio.html)，保存 HTML 后用浏览器打开。挑一根，切到「握柄」，再按「同色看形」，转到背面看收腰和棱线。换杖身时，列表只显示能和这根握柄拼接的款式。
+[下载离线工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.3.0/Wandwright-Studio.html)，保存 HTML 后用浏览器打开。挑一根，切到「握柄」，再按「同色看形」，转到背面看收腰和棱线。换杖身时，列表只显示能和这根握柄拼接的款式。
 
 ![18 款握柄和整杖对照](docs/media/series-01.webp)
 
@@ -40,15 +46,15 @@ $wandwright 按我平时做事的习惯，设计一根能打印的魔杖。
 
 </details>
 
-**试一组实际切过片的搭配。** 选 01 的握柄，换成 25 的杖身，分色选「叶脉」，握柄调到 106%。喜欢这组比例就保存配方，把 JSON 交给 Codex。
+**试一组搭配。** 选 26 的握柄，换成 25 的杖身，再把「辅色部位」从「两处」改成「鳞脊」。这样浅色就只保留在鳞片凸起的边缘。保存配方，把 JSON 交给 Codex。
 
 ```text
 请用 $wandwright 读取附件配方，按 A1、0.4 mm 喷嘴、AMS 重建。
 保留选定的结构和分色，检查自交与切片，再给出 3MF。不要启动打印。
 ```
 
-- **可以重组哪些部分？** 01–40 用截面放样，41–54 用原生握柄接出立体杖尾。组内可换杖身，跨组可借用图案和色值。1,796 种握柄与杖身搭配均通过参数检查，包含 54 种原配。工作台的轻量网格近似显示调整结果。组合后仍要重建和切片。
-- **怎样安排第二种颜色？** 这 54 款用了 16 种表面纹样和一种平接环，保留斜接供旧稿或指定设计选用。沿着宽面排开拱窗，给枝头留一段封色，或用成行的鳞片勾出转折。可调长度、握径、轴线、冠高、图案范围、纹宽与重复数。详见[重组参数](skills/wandwright/references/remix.md)与[配方制杖](skills/wandwright/references/make_recipe.md)。
+- **可以重组哪些部分？** 01–40 用截面放样，41–54 用原生握柄接出立体杖尾。组内可换杖身，跨组可借用耗材颜色，分色由本件的结构决定。1,796 种握柄与杖身搭配均通过参数检查，包含 54 种原配。工作台的轻量网格近似显示调整结果。组合后仍要重建和切片。
+- **想让雕刻也跟着变？** 试试[重组参数](skills/wandwright/references/remix.md)里的 08 号例子。把五根窗柱改为八根，扭转四分之一圈。无需再画另一张色图。旧工作台导出的独立图案配方仍可以[原样重建](skills/wandwright/references/make_recipe.md)。
 - **如何判断轮廓差得够远？** 固定长度，忽略颜色，每根取 64 个截面。54 款两两比较，1,415 对在四区都有差异，16 对有三区达到阈值。这个检查用来筛查近似造型，最后仍需看实物比例和不同视角。
 
 ## 同一种木头也能长成不同的样子
@@ -72,9 +78,9 @@ $wandwright 按我平时做事的习惯，设计一根能打印的魔杖。
 
 可选 A1、P1S、X1 Carbon、H2C 的 0.4 mm 配置。使用 AMS 时可生成整杖多色工程。无 AMS 的双色版需要沿实体接缝分色，再拆成四件，每色一盘，用 D 形防转榫拼合。单色整杖无需 AMS。只开放已经生成并通过检查的选项。
 
-54 款双色整杖均已通过 Blender 自交检查与 A1 本地切片。图谱中的 06、11、18、42、48 另有无 AMS 双盘验证。其余 49 款的表面图案需要 AMS。若想改成分件，请先改用平接环，重新检查连接位置和装配。
+54 款双色整杖均已通过 Blender 自交检查与 A1 本地切片。图谱中的 06、11、18、42、48 另有无 AMS 双盘验证。其余 49 款按浮雕、轮廓或接枝分色，双色整杖需要 AMS。若想改成分件，请先改用平接环，重新检查连接位置和装配。
 
-双色整杖预计换料 105–484 次。以 06 为例，A1 切片估算整杖约 10 小时 31 分钟、135 克，分盘约 3 小时 40 分钟、30 克。实物配合、支撑拆除和握感仍要试打。工程需要在 Bambu Studio 核对机型、喷嘴、板材与实际装料。本项目不会向打印机发送任务。
+沿细密雕刻分色可能增加换料次数。工作台显示每款 A1 双色整杖的切片估算。以 06 为例，A1 切片估算整杖约 10 小时 31 分钟、135 克，分盘约 3 小时 40 分钟、30 克。实物配合、支撑拆除和握感仍要试打。工程需要在 Bambu Studio 核对机型、喷嘴、板材与实际装料。本项目不会向打印机发送任务。
 
 ## 进一步修改
 

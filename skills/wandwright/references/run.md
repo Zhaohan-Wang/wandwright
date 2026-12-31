@@ -30,16 +30,16 @@ python3 -B "$SK/scripts/wandlore.py" "$W/material-plan.json" --best indexed wood
 
 ## 为新作画四种结构
 
-按[造型意图](compose.md)写 `brief.json`，再读[自由放样与接枝](sculpting.md)。默认前三稿使用不同的表面纹样，第四稿采用平接。若只用单料打印机分盘拼装，或同一根杖同时交付整杖与分件版，给生成命令加 `--no-ams`。复做时用 `replay.json` 和原有命令行选项。
+按[造型意图](compose.md)写 `brief.json`，再读[自由放样与接枝](sculpting.md)。默认前三稿分别从握柄、杖尾和杖肩的实体起伏选色，第四稿采用平接。若只用单料打印机分盘拼装，或同一根杖同时交付整杖与分件版，给生成命令加 `--no-ams`。复做时用 `replay.json` 和原有命令行选项。
 
 ```bash
 python3 -B "$SK/scripts/compose.py" "$W/brief.json" "$W/candidates"
 ```
 
-看一次[图册](collection.md)，按行为证据调整四稿。可以按[重组说明](remix.md)另出一份中间稿，再重画关键截面。例如这条命令用 21 的尾与柄、25 的杖身、27 的分色、29 的色值，先看它们组合后的轮廓。正式候选须恢复本次选定的长度与色值，并与底稿逐区比较。单纯拼接后只有杖身变化时，继续改动有依据的第二处结构。选用[有机轮廓](botany.md)或[立体尾饰](terminals.md)时同样复核。
+看一次[图册](collection.md)，按行为证据调整四稿。可以按[重组说明](remix.md)另出一份中间稿，再重画关键截面。例如这条命令用 21 的尾与柄、25 的杖身和 29 的色值。辅色沿曲竹的三处膨节与浅槽走。重组后对照实际层号和截面编号，再按[随形分色](fabrication.md)检查背面与根部。正式候选须恢复本次选定的长度与色值，并与底稿逐区比较。单纯拼接后只有杖身变化时，继续改动有依据的第二处结构。选用[有机轮廓](botany.md)或[立体尾饰](terminals.md)时同样复核。
 
 ```bash
-python3 -B "$SK/scripts/remix.py" 21 "$W/trial.json" --shaft 25 --paint 27 --colors 29 --grip 1.03 --length 298.45 --check --model A1
+python3 -B "$SK/scripts/remix.py" 21 "$W/trial.json" --shaft 25 --feature node:5+8+11 --feature layer:1 --width 0.37 --colors 29 --grip 1.03 --length 298.45 --check --model A1
 ```
 
 ## 比对剪影和截面
@@ -84,7 +84,7 @@ H2C 的 Bambu Studio 02.09.02.62 命令行可能对原厂启动 T1001、结束 T
 
 ## 机型和供料
 
-仅在 `rings` 或 `slant` 多色设计需要分件时，按[分色榫接](joinery.md)生成对应的 joints 目录，逐一检查清单和卯眼。16 种表面纹样只能列入已核验的 AMS 整杖选项。把一体版各自独立的 check.json 从上一步输出的 wand-* 子目录复制到各机型工程旁。以下命令在本轮全新目录执行，确保每个机型只有一份切片报告。只列全部检查通过的机型。仅有一体版时省略该行的 manual 字段，未验证的选择不可用。
+仅在 `rings` 或 `slant` 多色设计需要分件时，按[分色榫接](joinery.md)生成对应的 joints 目录，逐一检查清单和卯眼。`structure` 和明确复做的旧表面图案只能列入已核验的 AMS 整杖选项。把一体版各自独立的 check.json 从上一步输出的 wand-* 子目录复制到各机型工程旁。以下命令在本轮全新目录执行，确保每个机型只有一份切片报告。只列全部检查通过的机型。仅有一体版时省略该行的 manual 字段，未验证的选择不可用。
 
 ```bash
 for machine in A1 P1S X1C H2C

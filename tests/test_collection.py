@@ -28,7 +28,7 @@ class CollectionTest(unittest.TestCase):
     def test_mix_compatible_sources(self):
         recipes = [f'{i:02}' for i in range(1,55)]
         styles = {i: load_design(i)['paint']['style'] for i in recipes}
-        self.assertEqual(set(styles.values()), set(paint.FIELDS) | {'rings'})
+        self.assertEqual(set(styles.values()), {'structure', 'rings'})
         self.assertEqual([k for k in recipes if styles[k]=='rings'], ['06','11','18','42','48'])
         for group in (recipes[:40],recipes[40:]):
             for a in group:

@@ -32,14 +32,11 @@
   "finial": "swan",
   "crest": 0.91,
   "paint": {
-    "style": "pearl",
-    "start": 0.144,
-    "stop": 0.217,
-    "repeat": 5,
-    "width": 0.66,
-    "turns": 0,
-    "cap": 0.098,
-    "rim": 0,
-    "phase": 180
+    "style": "structure",
+    "features": [
+      "graft",
+      "collar"
+    ],
+    "width": 0.44
   }
 }

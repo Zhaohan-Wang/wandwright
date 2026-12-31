@@ -1,8 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), D=JSON.parse($('data').textContent), list=Object.keys(D).sort();
-const patterns={rings:'平接环',cuff:'间隔环',petal:'花瓣',wave:'波纹',flame:'焰纹',key:'回纹',vine:'缠藤',flute:'纵嵌',braid:'交编',lattice:'菱格',pearl:'珠点',scale:'叠鳞',arches:'拱窗',star:'星芒',leaf:'叶脉',crown:'冠齿',seal:'封端'};
 const pi=Math.PI, tau=pi*2, {sin,cos,min,max,abs}=Math;
-const clip=(u,lo,hi)=>max(lo,min(u,hi)), ease=t=>(t=clip(t,0,1),t*t*(3-2*t)), mod=t=>t-Math.floor(t);
+const clip=(u,lo,hi)=>max(lo,min(u,hi)), ease=t=>(t=clip(t,0,1),t*t*(3-2*t));
 const isLoft=n=>+n<=40, cache=new Map();
 function unpack(key){
  if(cache.has(key))return cache.get(key);
@@ -20,32 +19,34 @@ function unpack(key){
  if(cache.size>5)cache.delete(cache.keys().next().value);
  cache.set(key,m);return m;
 }
-function paintAt(p,x,y,z,base){
- if(p.style==='rings')return +(x<base.band/base.length||abs(x-base.shoulder)<base.crown/(2*base.length));
- const {start:a,stop:b,repeat:n,width:d}=p,h=(Math.atan2(z,y)-(p.phase||0)*pi/180)/tau, rim=(p.rim||0)/base.length;
- if((rim&&((x>=a-rim&&x<=a)||(x>=b&&x<=b+rim)))||x<(p.cap||0))return 1;
- if(x<a||x>b)return 0;
- const u=(x-a)/(b-a),q=(h-u*(p.turns||0))*n,v=abs(mod(q+.5)-.5)*2,w=.5+.5*cos(tau*q);
- switch(p.style){
- case 'cuff':return +(abs(mod(u*n)-.5)*2<d);
- case 'petal':return +(u<.13+.84*w**(1.28-d));
- case 'wave':return +(abs(u-.5-.29*sin(tau*q))<.39*d);
- case 'flame':return +(u<.12+.84*(.56+.43*sin(tau*(q+.15*sin(7*u+tau*q))))**(1.28-d));
- case 'key':return +(abs(u-(v<.52?.68:.32))<d*.37||abs(v-.52)<d*.44&&.3<u&&u<.7);
- case 'vine':return +(abs(mod(q+.13*sin(4*pi*u)+.5)-.5)*2<d*.67||abs(v-.56)<.21&&sin(5*pi*u+1.5*v)**2>.75&&v<.66);
- case 'flute':return +(v<d*(.4+.6*Math.sqrt(sin(pi*u))));
- case 'braid':return +(min(v,abs(mod((h+u*p.turns)*n+.5)-.5)*2)<.56*d);
- case 'lattice':return +(abs(abs(mod(u*3)-.5)*2-v)<d*.55);
- case 'pearl':return +(((u-.5)/.455)**2+(v/(.21+.67*d))**2<1);
- case 'scale':{const f=u*3,t=abs(mod(q+.5*Math.floor(f)+.5)-.5)*2;return +(abs(mod(f)-.15-.63*t*t)<.49*d)}
- case 'arches':return +(v<d&&(u<=.53||((u-.53)/.46)**2+(v/d)**2<1));
- case 'star':return +(v**.66+abs(2*u-1)**.66<.64+d*.66);
- case 'leaf':return +(v<(.32+.6*d)*sin(pi*u)**.76&&(v>.094||u>.78));
- case 'crown':return +(u<.08+.89*(1-v)**(1.5-d));
- default:return +(u<.65||(.76<u&&u<.86)||.935<u);
+// Each bit belongs to a part of the base mesh. Use those same triangles after
+// grip, crest and axis edits; the donor shaft only affects the shape.
+function partNames(base){
+ return base.paint.style==='rings'?['实体接缝']:base.parts
+}
+function partTitle(base,mask=3){
+ return partNames(base).filter((_,i)=>mask&(1<<i)).join('、')
+}
+function chooseParts(base){
+ const names=partNames(base), box=$('paint');
+ partMask=(1<<names.length)-1;
+ box.replaceChildren();
+ if(names.length===1){
+   const label=document.createElement('span');label.textContent=names[0];box.append(label);
+ }else{
+   for(const [bit,name] of [[1,names[0]],[2,names[1]],[3,'两处']]){
+     const b=document.createElement('button');
+     b.textContent=name;b.dataset.mask=bit;b.setAttribute('aria-pressed',String(partMask===bit));
+     b.onclick=()=>{
+       partMask=bit;
+       for(const item of box.children)item.setAttribute('aria-pressed',String(item===b));
+       update()
+     };
+     box.append(b)
+   }
  }
 }
-let key,pattern,mono=false,spin=false,zoom=1,angle=0,detail=false,frame=0,grab=null,lean=0;
+let key,partMask=1,mono=false,spin=false,zoom=1,angle=0,detail=false,frame=0,grab=null,lean=0;
 const canvas=$('canvas'),gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});
 let gpu=null;
 function prepare(){
@@ -56,13 +57,13 @@ function prepare(){
  float c=cos(pose.x),s=sin(pose.x);float x=p.x,z=p.z*c+p.y*s,y=p.y*c-p.z*s;
  float a=sin(pose.y),b=cos(pose.y);return vec3(x*b-z*a,x*a+z*b,y);}
  void main(){vec3 q=turn(pos-vec3(pose.z,0.,0.));gl_Position=vec4(q.x*view.x,q.y*view.y+pose.w,q.z/350.,1.);N=turn(norm);t=tag;}`;
- const frag=`precision highp float;varying vec3 N;varying float t;uniform vec3 body,accent;
+ const frag=`precision highp float;varying vec3 N;varying float t;uniform vec3 body,accent;uniform float chroma;
  void main(){vec3 n=normalize(N);vec3 c=mix(body,accent,t);
  vec3 light=normalize(vec3(-.4,.7,-.7));float key=max(dot(n,light),0.);
  float b=max(0.,dot(n,normalize(vec3(.25,-.92,-.26))));
  float sheen=pow(max(0.,dot(n,normalize(vec3(-.08,.46,-.95)))),32.);
  float rim=pow(1.-clamp(-n.z,0.,1.),3.);
- vec3 rgb=c*(.44+.78*key+.27*b)+mix(vec3(.23,.22,.2),vec3(.43,.39,.32),t)*sheen+vec3(.17,.21,.3)*rim+vec3(.29,.23,.16)*pow(b,19.);
+ vec3 rgb=c*(.44+.78*key+.27*b)+mix(vec3(.23,.22,.2),vec3(.43,.39,.32),t*chroma)*sheen+vec3(.17,.21,.3)*rim+vec3(.29,.23,.16)*pow(b,19.);
  gl_FragColor=vec4(rgb,1.);}`;
  let prog=gl.createProgram();
  for(const [kind,source] of [[gl.VERTEX_SHADER,vert],[gl.FRAGMENT_SHADER,frag]]){
@@ -75,7 +76,7 @@ function prepare(){
  for(const [name,n,off] of [['pos',3,0],['norm',3,12],['tag',1,24]]){
   const i=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,28,off);
  }
- gpu=Object.fromEntries(['body','accent','pose','view'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ gpu=Object.fromEntries(['body','accent','pose','view','chroma'].map(n=>[n,gl.getUniformLocation(prog,n)]));
 }
 function offset(mode,amplitude,x,start,end,phase){
  if(amplitude===0||x<=start||x>=end)return [0,0];
@@ -91,8 +92,8 @@ function offset(mode,amplitude,x,start,end,phase){
 function rebuild(){
  const source=D[key], dest=D[$('shaft').value],p=recipe();
  if(!gl){$('poster').hidden=false;$('poster').src=source.wand;return}
- const {coords:v,faces:f,nv,nf,path,tags}=unpack(key),other=unpack(p.shaft);
- const same=p.shaft===key, orig=JSON.stringify(source.paint)===JSON.stringify(p.paint);
+ const {coords:v,faces:f,nf,path,tags}=unpack(key),other=unpack(p.shaft);
+ const same=p.shaft===key;
  const xyz=new Float32Array(v),N=new Float32Array(v.length);
  const aspect=p.length/source.length;
  const changed=p.bend!==dest.bend||p.curve!==dest.curve;
@@ -125,8 +126,7 @@ function rebuild(){
  }
  for(let i=0;i<N.length;i+=3){let n=Math.hypot(N[i],N[i+1],N[i+2])||1;N[i]/=n;N[i+1]/=n;N[i+2]/=n}
  for(let t=0;t<f.length;t+=3){
-  const a=f[t]*3,b=f[t+1]*3,c=f[t+2]*3;
-  const col=orig&&same&&!changed?tags[t/3]:paintAt(p.paint,(v[a]+v[b]+v[c])/(3*source.length),xyz[a+1]+xyz[b+1]+xyz[c+1],xyz[a+2]+xyz[b+2]+xyz[c+2],source);
+  const col=(tags[t/3]&partMask)?1:0;
   for(let r=t;r<t+3;r++){const o=r*7,i=3*f[r];data[o]=xyz[i];data[o+1]=xyz[i+1];data[o+2]=xyz[i+2];data[o+3]=N[i];data[o+4]=N[i+1];data[o+5]=N[i+2];data[o+6]=col}
  }
  gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gpu.count=f.length;render();
@@ -142,6 +142,7 @@ function render(){
  const scale=(detail?1.97:1)*zoom*min(w*.95/((Math.cos(phi)*.99+.08)*l),h*.72/((abs(sin(phi))+.16)*l));
  gl.uniform3f(gpu.view,2*scale/w,2*scale/h,1);
  gl.uniform4f(gpu.pose,angle,phi,l*(detail?.222:.50),-.03);
+ gl.uniform1f(gpu.chroma,mono?0:1);
  gl.uniform3fv(gpu.body,rgb(mono?'#B5B3AA':$('body').value));gl.uniform3fv(gpu.accent,rgb(mono?'#B5B3AA':$('accent').value));
  gl.drawArrays(gl.TRIANGLES,0,gpu.count);
 }
@@ -156,50 +157,40 @@ canvas.ondblclick=()=>view(!detail);
 $('full').onclick=()=>view(false);$('gripView').onclick=()=>view(true);
 $('spin').onclick=()=>{spin=!spin;pressed('spin',spin);cancelAnimationFrame(frame);loop()};
 $('mono').onclick=()=>{mono=!mono;pressed('mono',mono);render()};
-const dyeKeys=['start','stop','repeat','width','phase','turns','rim','cap'];
 function recipe(){
  let p={base:key,shaft:$('shaft').value,length:+$('length').value,grip:+$('grip').value,curve:$('curve').value,bend:+$('bend').value,
-         colors:[$('body').value.toUpperCase(),$('accent').value.toUpperCase()],paint:{...pattern}};
+         colors:[$('body').value.toUpperCase(),$('accent').value.toUpperCase()],paint:{...D[key].paint}};
  if(Math.abs(p.bend-D[p.shaft].bend)<1e-8)p.bend=D[p.shaft].bend;
  if(!isLoft(key))p.crest=+$('crest').value;
- if(p.paint.style!=='rings')for(const id of dyeKeys)p.paint[id]=+$(id).value;
+ if(p.paint.style==='structure')p.paint.features=p.paint.features.filter((_,i)=>partMask&(1<<i));
  return p
 }
 let pending=0;
 function update(){
  const p=recipe(),base=D[key],k=p.paint.style;
- const plain=k==='rings',seal=k==='seal',change=p.shaft!==key||p.length!==base.length||p.bend!==base.bend||p.curve!==base.curve||p.grip!==1||(!isLoft(key)&&p.crest!==base.crest)||p.colors.join()!==base.colors.join()||JSON.stringify(p.paint)!==JSON.stringify(base.paint);
+ const plain=k==='rings',change=p.shaft!==key||p.length!==base.length||p.bend!==base.bend||p.curve!==base.curve||p.grip!==1||(!isLoft(key)&&p.crest!==base.crest)||p.colors.join()!==base.colors.join()||JSON.stringify(p.paint)!==JSON.stringify(base.paint);
  const same=p.colors[0]===p.colors[1];
  $('save').disabled=same;
- $('notice').textContent=same?'请选择两种不同的耗材颜色':plain?'平接环可分色拆件 · 需复核榫口':'双色整杖 · 使用 AMS，换料可能较多';
- $('desc').textContent=patterns[k]+'　·　'+p.length+' mm　·　'+(change?'组合预览':'原款');
+ $('notice').textContent=same?'请选择两种不同的耗材颜色':plain?'实体接缝可拆件 · 需复核榫口':'双色整杖 · 使用 AMS，换料可能较多';
+ $('desc').textContent=partTitle(base,partMask)+'　·　'+p.length+' mm　·　'+(change?'组合预览':'原款');
  $('stats').textContent=!gl?'未启用 WebGL，显示原款静态图':change?'调校预览 · 导出配方后需重新建模和切片':base.stats;
- for(const id of [...dyeKeys,'grip','length','bend','crest']){
+ for(const id of ['grip','length','bend','crest']){
   const control=$(id),n=+control.value;
-  control.parentElement.hidden=(id==='crest'&&isLoft(key))||(dyeKeys.includes(id)&&plain)||(['width','repeat'].includes(id)&&seal)||(['phase','turns'].includes(id)&&(seal||k==='cuff'));
-  control.nextElementSibling.textContent=id==='phase'?n+'°':id==='turns'?n+' 圈':['length','bend','rim'].includes(id)?n+' mm':id==='repeat'?n:Math.round(n*1000)/10+'%'
+  control.parentElement.hidden=id==='crest'&&isLoft(key);
+  control.nextElementSibling.textContent=['length','bend'].includes(id)?n+' mm':Math.round(n*1000)/10+'%'
  }
  cancelAnimationFrame(pending);pending=requestAnimationFrame(rebuild)
-}
-function choosePaint(p){
- pattern={...p};$('paint').value=p.style;
- for(const [id,v] of Object.entries({start:.035,stop:.18,repeat:4,width:.43,phase:0,turns:0,rim:0,cap:0}))$(id).value=p[id]??v
 }
 function pick(n){
  key=n;const base=D[n];$('id').textContent='Nº  '+n+'　/　54';$('name').textContent=base.name;
  $('body').value=base.colors[0];$('accent').value=base.colors[1];
  $('shaft').replaceChildren(...list.filter(i=>isLoft(i)===isLoft(n)).map(i=>new Option(i+'　'+D[i].name,i)));$('shaft').value=n;
  for(const [k,v] of Object.entries({grip:1,length:base.length,bend:base.bend,curve:base.curve,crest:base.crest||1}))$(k).value=v;
- choosePaint(base.paint);view(detail);update();
+ chooseParts(base);view(detail);update();
  document.querySelectorAll('.tile').forEach(b=>b.classList.toggle('current',b.dataset.id===n))
 }
-$('paint').replaceChildren(...Object.entries(patterns).map(([k,v])=>new Option(v,k)));
 $('fields').oninput=e=>{
  const id=e.target.id;
- if(id==='paint'){
-    const sel=$(id).value, first=Object.values(D).find(x=>x.paint.style===sel);
-    choosePaint(sel===D[key].paint.style?D[key].paint:first.paint)
- }
  if(id==='shaft')setShaft();
  if(id==='curve'){
    if($('curve').value==='straight')$('bend').value=0;
@@ -209,8 +200,6 @@ $('fields').oninput=e=>{
    if(+$('bend').value===0)$('curve').value='straight';
    else if($('curve').value==='straight')$('curve').value='arc';
  }
- if(id==='start')$('stop').value=max(+$('start').value+.03,+$('stop').value);
- if(id==='stop')$('start').value=min(+$('stop').value-.03,+$('start').value);
  update()
 };
 function setShaft(){
@@ -225,7 +214,7 @@ function save(){
 $('save').onclick=save;$('reset').onclick=()=>pick(key);
 $('draw').onclick=()=>{
  const sample=v=>v[Math.floor(Math.random()*v.length)],options=list.filter(i=>isLoft(i)===isLoft(key)&&i!==key);
- $('shaft').value=sample(options);setShaft();choosePaint(D[sample(list.filter(i=>D[i].paint.style!==pattern.style))].paint);
+ $('shaft').value=sample(options);setShaft();
  const c=D[sample(list)].colors;$('body').value=c[0];$('accent').value=c[1];update()
 };
 const filters={'全部':()=>true,'器形':n=>+n<=20,'草木':n=>+n>20&&+n<=40,'立体杖尾':n=>+n>40,'可拆平接':n=>D[n].paint.style==='rings'};
@@ -234,7 +223,7 @@ function grid(f){
  visible=list.filter(filters[f]);$('count').textContent=visible.length;
  $('gallery').replaceChildren(...visible.map(n=>{
    const b=document.createElement('button');b.className='tile'+(n===key?' current':'');b.dataset.id=n;
-   b.innerHTML='<img alt="" src="'+D[n].grip+'"><b>'+n+'</b><div>'+D[n].name+'<em>'+patterns[D[n].paint.style]+'</em></div>';
+   b.innerHTML='<img alt="" src="'+D[n].grip+'"><b>'+n+'</b><div>'+D[n].name+'<em>'+partTitle(D[n])+'</em></div>';
    b.onclick=()=>{pick(n);window.scrollTo(0,0)};return b
  }));
  for(const x of $('filters').children)x.setAttribute('aria-pressed',String(x.textContent===f))
@@ -243,4 +232,4 @@ for(const f of Object.keys(filters)){let b=document.createElement('button');b.te
 const step=i=>{const at=visible.indexOf(key);pick(visible[((at<0?(i>0?-1:0):at)+visible.length+i)%visible.length])};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('jump').onclick=()=>$('shelf').scrollIntoView();
 $('guide').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
-prepare();grid('全部');pick(list.includes('43')?'43':list[0]);new ResizeObserver(render).observe(canvas);
+prepare();grid('全部');pick(list.includes('26')?'26':list[0]);new ResizeObserver(render).observe(canvas);

@@ -161,14 +161,11 @@
   "bend": 0,
   "section": "triad",
   "paint": {
-    "style": "wave",
-    "start": 0.009,
-    "stop": 0.158,
-    "repeat": 3,
-    "width": 0.41,
-    "turns": -0.24,
-    "phase": 0,
-    "rim": 0,
-    "cap": 0
+    "style": "structure",
+    "features": [
+      "layer:0",
+      "node:7"
+    ],
+    "width": 0.62
   }
 }

@@ -33,14 +33,11 @@
   "finial": "ferns",
   "crest": 1.06,
   "paint": {
-    "style": "flame",
-    "start": 0.021,
-    "stop": 0.157,
-    "repeat": 4,
-    "width": 0.53,
-    "turns": 0.18,
-    "cap": 0.05,
-    "rim": 0,
-    "phase": 170
+    "style": "structure",
+    "features": [
+      "graft",
+      "groove"
+    ],
+    "width": 0.42
   }
 }

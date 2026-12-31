@@ -3,7 +3,7 @@ from math import atan2, cos, pi, radians, sin
 TAU=2*pi
 JOINTS=('rings','slant')
 FIELDS=('cuff','petal','wave','flame','key','vine','flute','braid','lattice','pearl','scale','arches','star','leaf','crown','seal')
-STYLES=JOINTS+FIELDS
+STYLES=JOINTS+FIELDS+('structure',)
 
 
 def validate(p):
@@ -14,6 +14,9 @@ def validate(p):
         raise ValueError('Explicit paint requires a carved or lofted body')
     if len(p['colors'])<2:
         raise ValueError('Omit paint for a single filament')
+    if d['style']=='structure':
+        from structure import validate as check_structure
+        return check_structure(p)
     if d['style'] in JOINTS:
         if set(d)!={'style'}:
             raise ValueError('Use band, shoulder and crown for keyed colour transitions')

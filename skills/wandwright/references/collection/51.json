@@ -32,14 +32,11 @@
   "finial": "thorns",
   "crest": 0.96,
   "paint": {
-    "style": "petal",
-    "start": 0.222,
-    "stop": 0.355,
-    "repeat": 6,
-    "width": 0.6,
-    "turns": 0.12,
-    "cap": 0.057,
-    "rim": 0,
-    "phase": 170
+    "style": "structure",
+    "features": [
+      "graft",
+      "groove"
+    ],
+    "width": 0.44
   }
 }

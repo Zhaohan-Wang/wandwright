@@ -32,14 +32,11 @@
   "finial": "lotus",
   "crest": 1.07,
   "paint": {
-    "style": "leaf",
-    "start": 0.132,
-    "stop": 0.31,
-    "repeat": 5,
-    "width": 0.54,
-    "turns": 0.04,
-    "cap": 0.081,
-    "rim": 0,
-    "phase": 170
+    "style": "structure",
+    "features": [
+      "graft",
+      "ridge"
+    ],
+    "width": 0.48
   }
 }
