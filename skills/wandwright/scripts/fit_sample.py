@@ -12,14 +12,15 @@ def fixture(pieces,joints,male):
     used=sorted({t for f in interface for t in f})
     ids={a:i for i,a in enumerate(used)}
     verts=[v[j] for j in used]
-    s=verts[0][0];r=verts[0][1];k=(s-verts[N//4][0])/r
+    s=verts[0][0]
     m.require(abs(s-joints[2]['seam_mm'])<1e-5, 'Incorrect test interface')
     # Add a flat end beneath the male shoulder or beyond the socket.
     base= -5.5 if male else 13.5
+    k=0. if stats['tilt']==90. else 1/math.tan(math.radians(stats["tilt"]))
     cap=[]
     for a,b,c in verts[:N]:
         cap.append(len(verts))
-        verts.append((s+base-c/math.tan(math.radians(stats["tilt"])),b,c))
+        verts.append((s+base-c*k,b,c))
     center=len(verts);verts.append((s+base,0.,0.))
     faces=[]
     for j in range(N):
@@ -69,7 +70,7 @@ def run(args):
                 cwd=folder,capture_output=True,text=True,errors='replace',timeout=120)
         (folder/'mesh.log').write_text(proc.stdout+proc.stderr)
         m.require(proc.returncode==0 and '"non_adjacent_intersections": 0' in proc.stdout,'Check mesh.log')
-        audit=m.slice_check(studio,file,folder,1,len(f))
+        audit=m.slice_check(studio,file,folder,1,len(f),require_support=not m.upright(stats))
         audit.update(m.verify_support(folder,stats,(128,128),joints))
         m.require(not audit.get('warning') and not audit['slicer_filament_changes'],'Check warnings')
         m.require(all(re.fullmatch(r'Invalid T command \(T(?:1001|65535|65279)\)\.',d) for d in audit['cli_diagnostics']),'Inspect CLI diagnostics')

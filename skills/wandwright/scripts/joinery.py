@@ -13,6 +13,8 @@ def require(ok,message):
 
 def split(p,clearance=.20):
     """Find colour loops on the indexed skin, retain *every* exterior triangle."""
+    style='slant' if p.get('paint') is None else p['paint'].get('style')
+    require(style in ('slant','rings'),'Assembly without AMS requires slant or rings colour boundaries. Choose a compatible design explicitly.')
     require(p['motif'] in ('tracery','meridian','laurel') and len(p['colors'])>=2,'Use a carved two- or three-colour design.')
     require(.14<=clearance<=.28,'Use 0.14–0.28 mm nominal clearance per side.')
     V,F,C=surface(p)
@@ -27,9 +29,11 @@ def split(p,clearance=.20):
     for j in range(3):
         rim=frontier[j*N:(j+1)*N]
         s,r,_=V[rim[0]]
-        k=(s-V[rim[N//4]][0])/r
+        k=0. if style=='rings' else (s-V[rim[N//4]][0])/r
+        require(style=='rings' or k>0.,'Expected a sloping colour boundary')
         require(all(abs(V[i][0]+k*V[i][2]-s)<1.e-7 and
-                    abs(V[i][1]-r*math.cos(TAU*u/N))<1.e-7
+                    abs(V[i][1]-r*math.cos(TAU*u/N))<1.e-7 and
+                    (style!='rings' or abs(V[i][2]-r*math.sin(TAU*u/N))<1.e-7)
                     for u,i in enumerate(rim)),'Boundary needs a new joint design')
         # The front joint is narrower, to maintain wall thickness around the socket.
         radius=(3.35,3.18,2.60)[j]
@@ -87,7 +91,7 @@ def split(p,clearance=.20):
         k=layers[j-1][2] if j else 1/math.tan(math.radians(p['tilt']))
         # Direct the lower mating face toward the bed. The transition from
         # ring to socket has a lead-in to clear the first-layer squish.
-        t=math.atan(1/k)
+        t=math.atan2(1.,k)
         st,ct=math.sin(t),math.cos(t)
         xyz=[(x*ct-z*st,y,x*st+z*ct) for x,y,z in verts]
         low=[min(a) for a in zip(*xyz)];high=[max(a) for a in zip(*xyz)]
@@ -131,6 +135,14 @@ def arrange(pieces,color):
     height=max(q[2] for q in vertices)
     vertices=[(x,y,round(z-height/2,6)) for x,y,z in vertices]
     return vertices,faces,[a for v,f,a in parts],height
+
+def plate_center(v,h,model):
+    """Use actual part height after orienting the socket toward the bed."""
+    a,b,z=BEDS[model]
+    tx,ty=min(128.,a*.5),min(128.,b*.5)
+    require(h+5<z,f'{model}: plate height {h:.2f} mm exceeds the build height with a 5 mm margin')
+    require(all((40 if model=='H2C' else 15)<x+tx<a-15 and 15<y+ty<b-15 for x,y,_ in v),'Bed envelope exceeded')
+    return tx,ty
 
 def check_parts(pieces):
     """Optional independent solid intersection check on the assembled parts."""
@@ -178,6 +190,10 @@ def keep_sockets_clear(file,stats):
                 data=before+b'<triangles>'+b''.join(rows)+b'</triangles>'+after
             archive.writestr(key,data)
 
+def upright(stats):
+    """Only plates consisting entirely of upright parts may need no supports."""
+    return bool(stats) and all(part['tilt']==90. for part in stats)
+
 def verify_support(w,stats,center,joints):
     """Sample extruded support moves, including G2/G3 arcs, in socket coordinates."""
     tx,ty=center
@@ -188,7 +204,7 @@ def verify_support(w,stats,center,joints):
         jt=joints[['grip','collar','shaft'].index(name)]
         a=part['placement_origin']
         tilt=math.radians(part['tilt']);ct,st=math.cos(tilt),math.sin(tilt)
-        tests.append((tx-a[0],ty+56*(i-.5*(len(stats)-1)),a[2],ct,st,jt))
+        tests.append((tx-a[0],ty+56*(i-.5*(len(stats)-1))-a[1],a[2],ct,st,jt))
     x=y=z=0.;feature='';samples=hits=0;highest=0.
     with (w/'sliced/plate_1.gcode').open(errors='replace') as g:
         for row in g:
@@ -224,7 +240,12 @@ def verify_support(w,stats,center,joints):
                     local_z=(z+dz)*ct-(px-dx)*st
                     r=jt['tenon_radius_mm'];gap=jt['nominal_side_clearance_mm']
                     if local_z>=-.58*r-gap and math.hypot(py-dy,local_z)<=r+gap:hits+=1
-    require(samples>0,'No support samples to verify')
+    if not samples:
+        require(upright(stats) and not highest,'No support samples to verify')
+        plate=json.loads((w/'sliced/result.json').read_text())['sliced_plates'][0]
+        times=plate['feature_type_times']
+        require(times and not any('support' in k.lower() and t>0 for k,t in times.items()),
+                'Slicer reports support but no paths were verified')
     require(hits==0,'Inspect support trapped in socket')
     return {'support_samples':samples,'socket_support_hits':hits,'highest_support_mm':highest}
 
@@ -256,9 +277,7 @@ def build(spec,out,models,studio,clearance=.20,solid_check=True,blender=None):
             cfg=build_profiles(model,[p['colors'][color]],studio,w)
             cfg['bridge_no_support']='1'
             cfg['different_settings_to_system'][0]+=';bridge_no_support'
-            a,b,z=BEDS[model]
-            tx,ty=min(128.,a*.5),min(128.,b*.5)
-            require(h+5<z and all((40 if model=='H2C' else 15)<x+tx<a-15 and 15<y+ty<b-15 for x,y,_ in v),'Bed envelope exceeded')
+            tx,ty=plate_center(v,h,model)
             file=w/f'Wand-{model}-NoAMS-{color+1}.3mf'
             project(file,'Wand-NoAMS-'+str(color+1),v,f,c,(tx,ty,h/2),cfg,preview,version)
             keep_sockets_clear(file,stats)
@@ -268,7 +287,7 @@ def build(spec,out,models,studio,clearance=.20,solid_check=True,blender=None):
                     cwd=w,capture_output=True,text=True,errors='replace',timeout=120)
                 (w/'mesh.log').write_text(proc.stdout+proc.stderr)
                 require(proc.returncode==0 and '"non_adjacent_intersections": 0' in proc.stdout,'Check mesh.log')
-            result=slice_check(studio,file,w,1,len(f))
+            result=slice_check(studio,file,w,1,len(f),require_support=not upright(stats))
             result.update(verify_support(w,stats,(tx,ty),joints))
             (w/'slice.json').write_text(serialize(result))
             require(not result.get('warning'),'Inspect slicer warnings')
@@ -282,6 +301,9 @@ def build(spec,out,models,studio,clearance=.20,solid_check=True,blender=None):
             print(file.name,result['grams'],result['seconds'],flush=True)
         description={'zh':f'分色各打一盘，换盘时手动换料。清除外沿和支撑，检查卯眼。依次将尾印、握柄、杖颈、杖身的 D 形平面对齐，沿杖轴试插到底，勿扭压。单边预留 {clearance:.2f} 毫米。确认斜肩贴合后，松动处可少量点胶固定。',
                      'en':f'Print each colour separately and change filament between plates. Clear supports and brims. Check the sockets. Align the D-shaped flats and dry-fit the pommel, grip, collar and shaft along the axis without twisting. Clearance is {clearance:.2f} mm per side. Check the sloping shoulders before gluing loose joints.'}
+        if (p.get('paint') or {}).get('style')=='rings':
+            description={'zh':f'分色各打一盘，换盘时手动换料。尾印斜放，其余三件保持卯眼朝下竖打。清除外沿和支撑，检查孔口。依次对齐尾印、握柄、杖颈与杖身的 D 形平面，沿长轴试插，勿扭压。单边预留 {clearance:.2f} 毫米。确认三道平肩贴合后，松动处可少量点胶固定。',
+                         'en':f'Print one colour per plate. Keep the pommel inclined and the other parts upright, sockets down. Clear brims and supports. Inspect the sockets and line up the D-shaped flats. Dry-fit the pommel, grip, collar and shaft along the axis without twisting. Clearance is {clearance:.2f} mm per side. Check all three flat shoulders before gluing loose joints.'}
         manifest=dict(model=model,description=description,files=files,length_mm=p['length'],joints=joints,
                       overlaps_mm3=overlaps,studio=version,design_sha256=sha(spec))
         (dest/'manifest.json').write_text(serialize(manifest))

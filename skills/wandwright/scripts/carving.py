@@ -91,7 +91,9 @@ def carve(p):
     if p.get("loft") is not None:
         from loft import make
         loft=make(p,B,A,H)
+    direct=bool(p.get('paint') and p['paint']['style']!='slant')
     def shear(s):
+        if direct:return 0.
         if loft and n==1:return 0.
         # Cubic ramps bring each seam to a constant build height. Bound the
         # derivative so the contour cannot fold onto an earlier cross section.
@@ -100,7 +102,7 @@ def carve(p):
             return U*(base*ramp(B+18,B+1,s)+sr*ramp(A-22,A-1,s))
         if s<=H:return U*(sr+(5.56-sr)*ramp(A+1,H-1,s))
         return U*5.56*ramp(H+18,H+1,s)
-    if (1.51*base*U>=B-1-stop or 1.51*sr*U>=21 or A-B<40 or
+    if ((not direct and (1.51*base*U>=B-1-stop or 1.51*sr*U>=21)) or A-B<40 or
         (L*p['reach'] < H+24)):
         raise ValueError('Increase tilt, shift shoulder forward or increase reach for this carving')
     def palette(s):
@@ -260,18 +262,21 @@ def carve(p):
         a=shear(s)
         b=radius(s) if s<=L-T else sqrt(T*T-(s-L+T)**2)
         custom=loft(s) if loft and s<=L-T else None
+        # Restrict the multiplier to the palm. Preserve the end seal, three
+        # joint mouths, and the full 14.5 mm of stock after each mouth.
+        scale=1+(p.get('grip_scale',1)-1)*ramp(B+14.5,B+22,s)*ramp(A-4,A-12,s)
         e=off*ramp(B+3,B+14,s)*ramp(A-3,A-16,s)
         for i in range(N):
             t=angle(i,s)
             x=s-a*sin(t)
             if custom:
                 y,z=custom(t)
-                verts.append((x,y,z))
+                verts.append((x,y*scale,z*scale))
                 continue
             if loft:
                 verts.append((x,b*cos(t),b*sin(t)))
                 continue
-            r=b+(field(s,t,b) if field else ornament(s,t))
+            r=scale*(b+(field(s,t,b) if field else ornament(s,t)))
             y=r*cos(t)+e*cos(.078*s+origin)
             z=r*sin(t)+e*sin(.078*s+origin)
             verts.append((x,y,z))

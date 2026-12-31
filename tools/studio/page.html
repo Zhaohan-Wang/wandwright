@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'">
+<title>杖匠 · 魔杖试制室</title>
+<style>
+@font-face{font-family:W;src:url({{SERIF}})}@font-face{font-family:B;src:url({{SANS}})}
+:root{color-scheme:dark;--gold:#e6c797;--mute:#acaebd;--bg:#0b0e15;--fine:#ffffff20;--paper:#f6f2ea;--lilac:#b6b3ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--paper);font:14px/1.55 B,"PingFang SC",sans-serif}button,input,select,a{font:inherit;cursor:pointer;color:inherit;outline-offset:4px}button,a{border:0;text-decoration:none;background:none;padding:0}button:hover,a:hover{color:var(--gold)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold)}
+button:disabled{pointer-events:none;opacity:.42}h1,h2,p{margin:0}h1,h2,.song{font-family:Georgia,W,serif;font-weight:400}
+.wrap{width:min(1480px,94%);margin:auto}.eyebrow{font:13px Georgia;letter-spacing:.22em;color:var(--gold)}header,nav,.flex,.top,.line,.row,.choice,.foot,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:80px}header .eyebrow{font-size:17px;letter-spacing:.24em}header .eyebrow::before{content:"✦";font-size:20px;margin-right:12px}header small{letter-spacing:.1em;font-size:14px;color:#c4beaa}header button{color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 354px;border:1px solid var(--fine);border-radius:22px;overflow:hidden}
+#stage{position:relative;min-height:564px;isolation:isolate;background:radial-gradient(ellipse at 60% 50%,#4035486e 0%,#12141d66 63%,#131620c9),linear-gradient(#0e121b73,#121522a1 45%,#0d1019 95%),url({{SHOP}}) center 16%/cover}
+#stage:before{position:absolute;content:"";inset:0;background:linear-gradient(130deg,#0b0e16bc,transparent 50%);z-index:-1}
+.title{position:absolute;top:32px;left:36px;pointer-events:none;z-index:2}.title h1{font-size:clamp(27px,2.6vw,40px);letter-spacing:.07em;margin:7px 0 5px}.title p{font-size:13px;color:#ded3c6}
+#canvas{width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none;z-index:1;filter:drop-shadow(5px 15px 10px #03040b8f)}#canvas:active{cursor:grabbing}
+#poster{position:absolute;width:94%;left:3%;top:50%;transform:translateY(-50%) rotate(-15deg);filter:brightness(1.2)}
+.controls{position:absolute;bottom:66px;left:20px;right:20px;z-index:2;justify-content:center;flex-wrap:wrap;gap:7px}
+.controls button,.toggle button,.pill{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:7px 15px;border-radius:30px;color:#d6d6e1;border:1px solid #cfc9ea37;font-size:13px;background:#121622ad}
+.controls [aria-pressed=true],.toggle [aria-pressed=true]{color:#191626;background:#e6d5bc;border-color:transparent}
+.controls button:hover,.toggle button:hover,.pill:hover{border-color:var(--gold)}
+#stats{position:absolute;bottom:24px;width:100%;text-align:center;color:#c8c7d5;font-size:12px;letter-spacing:.04em}
+#hint{position:absolute;top:34px;right:28px;font-size:12px;color:#bfbaca}
+aside{background:#141721;border-left:1px solid #ffffff0e;padding:26px 25px 22px}
+aside h2{font-size:23px;letter-spacing:.05em}#reset{color:var(--mute);font-size:13px}
+#fields{margin:14px 0} .line{margin:11px 0;min-height:26px;font-size:13px}
+.line>label{min-width:56px;color:#d0ced8}select{height:35px;width:100%;min-width:0;padding:1px 10px;border:1px solid #ffffff25;background:#1e2230;border-radius:9px;color:#f4f1eb}
+input[type=range]{width:100%;min-width:0;accent-color:#d5b782;height:4px;margin:0 2px}output{white-space:nowrap;font-size:12px;color:var(--gold);min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=color]{appearance:none;width:100%;min-width:65px;height:30px;padding:0;background:none;border:0}input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border-radius:9px;border:1px solid #ffffff30}
+input[type=color]::-moz-color-swatch{border-radius:9px;border:1px solid #ffffff30}
+#colors{display:flex;gap:10px;flex:1}#save{width:100%;height:43px;border-radius:26px;background:#e9cb9a;color:#241d18;font-size:15px;letter-spacing:.07em}
+#save:hover{background:#f7ddad}.note{font-size:12px;color:var(--mute);margin-top:12px;text-align:center}
+#draw{color:var(--lilac);font-size:13px}#shelf{padding:38px 0 32px}#shelf h2{font-size:27px;letter-spacing:.06em}.toggle{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#count{font:18px Georgia;color:var(--gold);margin-left:10px}#gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:21px;gap:14px}
+.tile{position:relative;min-width:0;height:169px;border-radius:15px;overflow:hidden;text-align:left;border:1px solid #ffffff0f;background:radial-gradient(ellipse at center,#262a39,#151822 87%);transition:border-color .18s}
+.tile:hover,.tile.current{border-color:#e6c897}.tile.current{background:radial-gradient(ellipse at center,#463948,#211e2a)}
+.tile img{position:absolute;left:3%;top:42%;transform:translateY(-50%) rotate(-10deg);width:96%;filter:brightness(1.2) drop-shadow(1px 7px 5px #0008)}
+.tile b{position:absolute;left:14px;top:12px;color:#d8c69d;font:13px Georgia;letter-spacing:.1em}.tile div{position:absolute;left:15px;bottom:12px;right:14px;display:flex;align-items:center;justify-content:space-between;font-size:14px}.tile em{color:#a9adc1;font-size:12px;font-style:normal}
+.foot{padding-bottom:38px;color:#9ca1af;font-size:12px}#restore{color:var(--gold)}.row{gap:9px}.row select{flex:1}.foot a{color:#c8bbec}
+dialog{border:1px solid var(--fine);border-radius:18px;background:#181c28;color:var(--paper);max-width:min(460px,94vw);padding:26px}dialog p{margin:18px 0;line-height:1.9;color:#dad8e1}dialog code{display:block;user-select:all;word-break:break-all;color:#e6c797;line-height:1.65;background:#11151e;padding:13px;border-radius:12px}dialog::backdrop{background:#060913ab}
+summary{cursor:pointer;color:#c7badf;font-size:13px;margin:15px 0 8px}summary::marker{color:var(--gold)}[hidden]{display:none!important}
+@media(max-width:1060px){#gallery{grid-template-columns:repeat(4,1fr)}#hint{display:none}.title{left:22px}main{grid-template-columns:minmax(0,1fr) 320px}aside{padding:21px 18px}.controls button{padding-inline:11px}.controls{gap:5px}}
+@media(max-width:790px){header{height:58px}header small{display:none}header .eyebrow{font-size:14px}main{grid-template-columns:1fr}#stage{min-height:410px}aside{border:0;padding:19px}.title{top:19px}.controls{bottom:52px;gap:4px;left:4px;right:4px}.controls button,.toggle button{font-size:12px;min-height:31px;padding:6px 10px}#stats{bottom:17px;font-size:11px}.line{margin:12px 0}.top{align-items:flex-start;flex-direction:column}#shelf{padding-top:24px}#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{height:142px}.tile div{font-size:13px;left:10px;right:10px}.foot{display:block}.toggle{gap:5px}.tile img{width:99%;left:1%}}
+</style></head><body>
+<div class="wrap"><header><div class="eyebrow">WANDWRIGHT</div><small>魔 杖 试 制 室</small><nav><button id="jump">全部款式 ↓</button><button id="guide">制杖说明</button></nav></header>
+<main id="lab">
+<div id="stage"><div class="title"><span class="eyebrow" id="id"></span><h1 id="name"></h1><p id="desc"></p></div><span id="hint">拖动旋转 · 滚轮缩放</span>
+<img id="poster" alt="原款渲染图" hidden><canvas id="canvas" aria-label="拖动旋转，可缩放的魔杖预览"></canvas>
+<div class="controls"><button id="prev" aria-label="上一款">←</button><button id="full">整杖</button><button id="gripView">握柄</button><button id="mono">同色看形</button><button id="spin">自转</button><button id="next" aria-label="下一款">→</button></div>
+<div id="stats"></div></div>
+<aside><div class="flex"><h2>调校造型</h2><div class="flex"><button id="draw">试个组合</button><button id="reset">还原</button></div></div>
+<div id="fields">
+<div class="line"><label for="shaft">杖身</label><select id="shaft"></select></div>
+<div class="line"><label for="paint">分色</label><select id="paint"></select></div>
+<div class="line"><label for="length">全长</label><input id="length" type="range" min="254" max="330" step=".05"><output></output></div>
+<div class="line"><label for="grip">握柄</label><input id="grip" type="range" min=".85" max="1.15" step=".01"><output></output></div>
+<div class="line"><label for="bend">弯曲</label><input id="bend" type="range" min="0" max="10" step=".01"><output></output></div>
+<div class="line"><label for="crest">冠高</label><input id="crest" type="range" min=".85" max="1.15" step=".01"><output></output></div>
+<div class="line"><label for="start">起点</label><input id="start" type="range" min="0" max=".92" step=".001"><output></output></div>
+<div class="line"><label for="stop">终点</label><input id="stop" type="range" min=".028" max="1" step=".001"><output></output></div>
+<div class="line"><label for="repeat">纹样数</label><input id="repeat" type="range" min="1" max="10"><output></output></div>
+<div class="line"><label for="width">纹宽</label><input id="width" type="range" min=".12" max=".88" step=".01"><output></output></div>
+<div class="line"><label>耗材</label><div id="colors"><input type="color" id="body" aria-label="主色"><input type="color" id="accent" aria-label="辅色"></div></div>
+<details><summary>精调曲线与分色</summary>
+<div class="line"><label for="curve">轴线</label><select id="curve"><option value="straight">直线</option><option value="arc">弧线</option><option value="wave">波形</option><option value="crook">反钩</option><option value="helix">螺旋</option></select></div>
+<div class="line"><label for="turns">旋转</label><input type="range" min="-3" max="3" step=".01" id="turns"><output></output></div>
+<div class="line"><label for="phase">朝向</label><input type="range" min="-360" max="360" step="1" id="phase"><output></output></div>
+<div class="line"><label for="rim">描边</label><input type="range" min="0" max="4" step=".01" id="rim"><output></output></div>
+<div class="line"><label for="cap">尾色</label><input type="range" min="0" max=".27" step=".001" id="cap"><output></output></div>
+</details>
+</div><button id="save">保存配方 ↓</button><p class="note" id="notice"></p></aside></main>
+<section id="shelf"><div class="top"><h2>造型图谱 <span id="count"></span></h2><div class="toggle" id="filters"></div></div><div id="gallery"></div></section>
+<div class="foot"><span>三维预览使用轻量网格，调整结果为近似示意。实际打印前请重建并检查切片。</span><a href="https://github.com/Zhaohan-Wang/wandwright" target="_blank" rel="noopener">GitHub ↗</a></div></div>
+<dialog id="help"><div class="flex"><h2>把配方做成魔杖</h2><button id="close" class="pill">关闭</button></div>
+<p>点击款式选定握柄，再从同类款式里借一段杖身。拖动模型查看另一侧，试试隐藏颜色后还能否认出它。</p>
+<p>按「保存配方」下载 JSON。将文件交给已安装 Wandwright 的 Codex，附上下面这句话。</p>
+<code>请用 $wandwright 读取这份魔杖配方，按选定机型生成 3MF，检查自交和切片。不要启动打印。</code>
+<p>整套工程包按编号提供原款。改过参数的配方需要重新建模。平接环可以按颜色拆件，其他纹样需要 AMS。预览中的用时仅对应原款与 A1 默认整杖切片。</p></dialog>
+<script type="application/json" id="data">{{DATA}}</script>
+<script type="text/plain" id="licenses">{{LICENSES}}</script>
+<script>{{SCRIPT}}</script></body></html>

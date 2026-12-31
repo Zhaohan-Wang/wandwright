@@ -1,0 +1,37 @@
+{
+  "length": 298.45,
+  "diameter": 13.8,
+  "end": 19.7,
+  "tip": 5.380000000000001,
+  "shoulder": 0.376,
+  "motif": "meridian",
+  "silhouette": "prism",
+  "paths": 6,
+  "relief": 0.96,
+  "twist": -0.68,
+  "phase": 119,
+  "band": 42,
+  "weave": 2,
+  "petals": 6,
+  "rest": 0.85,
+  "throat": 16.8,
+  "crown": 26,
+  "eye": 0,
+  "seal_points": 8,
+  "eccentricity": 0.04,
+  "reach": 0.7200000000000001,
+  "shaft_turns": 0.67,
+  "tilt": 43,
+  "colors": [
+    "#1F2438",
+    "#B7C9D8"
+  ],
+  "curve": "wave",
+  "bend": 9.719999999999999,
+  "section": "reed",
+  "finial": "sabre",
+  "crest": 0.9,
+  "paint": {
+    "style": "rings"
+  }
+}

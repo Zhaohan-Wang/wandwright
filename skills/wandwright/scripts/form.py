@@ -6,7 +6,7 @@ import re
 
 DEFAULTS = dict(length=292.1, shoulder=.35, diameter=13.2, end=19.2, tip=5.0,
                 relief=.88, twist=.27, paths=3, motif="tracery", reach=.69, seal_style="star",
-                silhouette="classic", curve="straight", bend=0., section="round", finial="native", loft=None,
+                silhouette="classic", curve="straight", bend=0., section="round", finial="native", loft=None, paint=None, crest=1., grip_scale=1.,
                 tilt=38, phase=0, band=39., throat=16.4, crown=25., weave=2, petals=6, eye=6.8, rest=.75, eccentricity=.45, seal_points=8, shaft_turns=1.03, colors=["#193D50", "#BE894D"])
 MODES = ('confluence','vine','flute','bark','tide','tracery','laurel','meridian')
 BEDS = {'H2C':(330,320,325), 'X1C':(256,256,256), 'A1':(256,256,256),
@@ -17,7 +17,7 @@ def checked(spec):
     if extra:
         raise ValueError('Unknown form keys: '+str(sorted(extra)))
     p={**DEFAULTS,**spec}
-    for k,lo,hi in [('length',250,330),('bend',0,10),('shoulder',.30,.39),('diameter',11.8,15.6),
+    for k,lo,hi in [('length',250,330),('grip_scale',.85,1.15),('bend',0,10),('shoulder',.30,.39),('diameter',11.8,15.6),
                     ('end',16,21.5),('tip',4.6,6.6),('relief',.25,1.25),('twist',-1.6,1.6),
                     ('paths',2,6),('tilt',20,45),('reach',.48,.82),('phase',-360,360), ('band',37.,42.),('throat',14.,18.),('crown',21.,30.),('weave',1,3),('petals',4,8),('eye',0.,8.),('rest',0.,1.),('eccentricity',0.,.85),('seal_points',4,10),('shaft_turns',-.3,1.65)]:
         if type(p[k]) not in (float,int) or not lo<=p[k]<=hi:
@@ -34,7 +34,12 @@ def checked(spec):
         raise ValueError('Use straight with zero bend, or arc/wave/crook/helix with a positive bend in mm')
     if p['section'] not in ('round','triad','diamond','nodes','reed'):
         raise ValueError('Unknown shaft section')
-    if p['finial'] not in ('native','hook','heron','fork') or (
+    if type(p['crest']) not in (float,int) or not .85<=p['crest']<=1.15:
+        raise ValueError("Crest scale must lie between 0.85 and 1.15")
+    if p['grip_scale']!=1 and p['motif'] not in ('tracery','laurel','meridian'):
+        raise ValueError('Grip scaling requires a carved or lofted body')
+    from finial import TERMINALS
+    if p['finial'] not in ('native',*TERMINALS) or (
             p['finial']!='native' and (p['eye'] or p['motif'] not in ('tracery','laurel','meridian'))):
         raise ValueError("A sculpted finial requires a carved body and eye=0.")
     if p['loft'] is not None:
@@ -45,6 +50,9 @@ def checked(spec):
     c=p["colors"]
     if not isinstance(c,list) or not 1<=len(c)<=3 or not all(isinstance(x,str) and re.fullmatch(r'#[\da-fA-F]{6}',x) for x in c) or len(set(x.upper() for x in c))!=len(c):
         raise ValueError('Specify 1–3 distinct #RRGGBB colors. See fabrication.md for the selected motif.')
+    if p['paint'] is not None:
+        from paint import validate
+        validate(p)
     return p
 
 def ramp(a,b,x):
@@ -72,6 +80,9 @@ def surface(spec):
     if p['finial']!='native':
         from finial import sculpt
         V,F,C=sculpt(V,F,C,p)
+    if p['paint'] and p['paint']['style'] not in ('slant','rings'):
+        from paint import colour
+        C=colour(p,V,F)
     if p['curve']=='straight' and p['section']=='round':
         return V,F,C
     # The last sloped socket, the rest of the grip and the rounded tip

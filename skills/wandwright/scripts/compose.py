@@ -42,6 +42,30 @@ MOTIFS = {
     "laurel":   (.56, .13, .49, .32, None),
     "meridian": (.71, .75, .13, .86, None),
 }
+# The three proposals put colour in different places. Within each group,
+# prefer a pattern whose geometry matches the same axes as the underlying form.
+PAINTS = (
+    {  # Long lines in the palm, between cuff and collar.
+        "flute":   (.66, .68, .13, .92, .31),
+        "vine":    (.78, .12, .52, .18, .46),
+        "braid":   (.50, .35, .87, .86, .63),
+        "lattice": (.36, .92, .86, .81, .48),
+        "scale":   (.18, .45, .77, .32, .91),
+    },
+    {  # A compact accent at the butt, clear of the tail window.
+        "pearl":   (.47, .12, .17, .90, .65),
+        "leaf":    (.75, .19, .47, .45, .28),
+        "wave":    (.65, .36, .78, .16, .55),
+        "key":     (.21, .92, .80, .81, .76),
+        "star":    (.43, .87, .36, .69, .27),
+    },
+    {  # A flared termination reaching past the shoulder.
+        "petal":   (.85, .11, .46, .71, .49),
+        "arches":  (.28, .35, .26, .91, .72),
+        "flame":   (.61, .51, .74, .09, .44),
+        "crown":   (.41, .95, .77, .84, .70),
+    },
+)
 
 
 def prepare(brief):
@@ -69,7 +93,30 @@ def rank(options, axes):
     return sorted(options, key=cost)
 
 
-def compose(brief):
+def pattern(design, axes, index):
+    opening, edge, rhythm, symmetry, weight = axes
+    length = design["length"]
+    band = design["band"]
+    shoulder = length*design["shoulder"]
+    a = shoulder - design["crown"]/2
+    h = shoulder + design["crown"]/2
+    intervals = (
+        (band+3+3*opening, a-3-2*opening),
+        (25 if design["eye"] else 5+7*opening, band-3),
+        (a+2+3*edge, h+9+22*opening),
+    )
+    start, stop = intervals[index]
+    style = rank(PAINTS[index], axes)[0]
+    # Follow the grip's handedness, but keep emblems nearly untwisted.
+    turns = design["twist"]*(1.25, .18, .65)[index]
+    return dict(style=style, start=round(start/length, 6), stop=round(stop/length, 6),
+                repeat=round(2.5+3*rhythm+(.5, -.4, .8)[index]),
+                turns=round(turns, 4), phase=round(design["phase"]+30*(1-symmetry), 3),
+                width=round(.42+.16*weight-.10*opening+(.02, .08, -.02)[index], 3),
+                rim=round(1.3+.8*weight, 3) if len(design["colors"]) == 3 else 0)
+
+
+def compose(brief, *, no_ams=False):
     b = prepare(brief)
     axes = tuple(b[k] for k in AXES)
     opening, edge, rhythm, symmetry, weight = axes
@@ -87,7 +134,7 @@ def compose(brief):
         def vary(center, radius):
             return round(center + rng.uniform(-radius, radius), 3)
 
-        # B is the first colour seam. A and H flank the sloped collar.
+        # B is the cuff. A and H flank the collar.
         # Short shafts need a shorter collar, not a uniformly scaled joint.
         short = length < 265
         band = vary(39.6 + .45*weight + .28*emphasis, .15)
@@ -142,6 +189,7 @@ def compose(brief):
         if style in ("lyre", "spindle"):
             design["relief"] = round(design["relief"]*.79, 3)
             design["eccentricity"] = round(design["eccentricity"]*.35, 3)
+        design["paint"] = {"style": "rings"} if no_ams else pattern(design, axes, i)
         designs.append(checked(design))
     return designs
 
@@ -250,7 +298,7 @@ def free_loft(brief):
     return checked(dict(length=length, colors=list(b["colors"]), tilt=42,
                         tip=2*tip, diameter=2*(r-.5), throat=2*neck,
                         shoulder=shoulder, band=band, crown=crown, eye=0,
-                        finial="native", eccentricity=0, motif="tracery",
+                        finial="native", eccentricity=0, motif="tracery", paint={"style": "rings"},
                         loft={"stations": stations, "layers": layers}))
 
 
@@ -258,10 +306,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--no-ams", action="store_true",
+                        help="Use perpendicular colour joints on all four designs for single-filament plates.")
     args = parser.parse_args()
     try:
         replay = prepare(json.loads(args.brief.read_text(encoding="utf-8")))
-        designs = [*compose(replay), free_loft(replay)]
+        designs = [*compose(replay, no_ams=args.no_ams), free_loft(replay)]
         args.output.mkdir(parents=True, exist_ok=True)
         if any(args.output.iterdir()):
             raise ValueError("Use a new or empty output directory")

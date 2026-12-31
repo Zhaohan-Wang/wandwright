@@ -76,7 +76,7 @@ def make(p,B,A,H):
     layers=p['loft']['layers']
     L=p['length']
     T=p['tip']/2
-    multi=len(p['colors'])>1
+    multi=len(p['colors'])>1 and (not p.get('paint') or p['paint']['style'] in ('slant','rings'))
     seams=((B,p['diameter']/2+.50),(A,p['throat']/2),(H,5.56))
     def ring(s):
         u=s/L

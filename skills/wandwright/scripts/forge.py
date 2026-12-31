@@ -77,7 +77,7 @@ def project(file,title,V,F,C,T,cfg,preview,version):
     with zipfile.ZipFile(file) as z:
         if z.testzip(): raise ValueError('Corrupt archive')
 
-def slice_check(studio,file,work,n,expected):
+def slice_check(studio,file,work,n,expected,*,require_support=True):
     out=work/'sliced';out.mkdir()
     data=work/'data';data.mkdir()
     cmd=[str(studio),'--datadir',str(data),'--arrange','0','--orient','0','--outputdir',str(out),'--slice','0',str(file)]
@@ -94,7 +94,7 @@ def slice_check(studio,file,work,n,expected):
         raise RuntimeError(f'Check color assignments or mesh repairs in {path}')
     if not (out/'plate_1.gcode').is_file() or (out/'plate_1.gcode').stat().st_size<10000:
         raise RuntimeError('No local toolpath generated')
-    if not any('support' in k.lower() and v>0 for k,v in plate['feature_type_times'].items()):
+    if require_support and not any('support' in k.lower() and v>0 for k,v in plate['feature_type_times'].items()):
         raise RuntimeError('No support paths for inclined wand')
     tools=[]
     with (out/'plate_1.gcode').open(errors='replace') as g:

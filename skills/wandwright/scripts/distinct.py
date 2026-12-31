@@ -125,9 +125,10 @@ def main(argv=None):
     parser.add_argument("specs", nargs="+", type=Path, metavar="SPEC")
     parser.add_argument("--catalog", type=Path, help="本地轮廓库 JSON")
     parser.add_argument("--studies", action="store_true", help="同时对照随附的十五份参考轮廓")
+    parser.add_argument("--collection", action="store_true", help="同时对照随附图谱中的 54 根轮廓")
     parser.add_argument("--record", action="store_true", help="全部通过后仅登记首根")
     args = parser.parse_args(argv)
-    if args.catalog is None and (args.record or (not args.studies and len(args.specs) < 2)):
+    if args.catalog is None and (args.record or (not (args.studies or args.collection) and len(args.specs) < 2)):
         parser.error("单根复核或登记时请指定 --catalog 路径")
     try:
         candidates = [signature(json.loads(p.read_text(encoding="utf-8"))) for p in args.specs]
@@ -136,7 +137,11 @@ def main(argv=None):
         studies = load_catalog(template) if args.studies else []
         if args.studies and len(studies)!=15:
             raise ValueError("参考轮廓不完整")
-        if args.record and args.catalog.resolve()==template:
+        atlas = template.with_name("collection-shapes.json")
+        collection = load_catalog(atlas) if args.collection else []
+        if args.collection and len(collection) != 54:
+            raise ValueError("图谱轮廓不完整")
+        if args.record and args.catalog.resolve() in (template, atlas):
             raise ValueError("请使用独立的本地轮廓库")
         pairs = list(enumerate(candidates, 1))
         passed = True
@@ -144,7 +149,8 @@ def main(argv=None):
             peers = (("候选", j, b) for j, b in pairs[i:])
             prior = (("记录", j, b) for j, b in enumerate(records, 1))
             bundled = (("习作", j, b) for j, b in enumerate(studies, 1))
-            for label, j, b in chain(peers, prior, bundled):
+            designs = (("图谱", f"{j:02}", b) for j, b in enumerate(collection, 1))
+            for label, j, b in chain(peers, prior, bundled, designs):
                 changed = compare(a, b)
                 ok = len(changed) >= 2
                 passed &= ok
@@ -156,7 +162,7 @@ def main(argv=None):
         if args.record:
             save_catalog(args.catalog, records + candidates[:1])
             print("已登记首根的匿名轮廓。")
-        print(f"复核完成，共 {len(pairs)} 个候选、{len(records)} 条既有记录、{len(studies)} 份习作。")
+        print(f"复核完成，共 {len(pairs)} 个候选、{len(records)} 条既有记录、{len(studies)} 份习作、{len(collection)} 款图谱。")
         return 0
     except (OSError, ValueError, TypeError, OverflowError) as exc:
         print(f"无法完成复核，{exc}", file=sys.stderr)

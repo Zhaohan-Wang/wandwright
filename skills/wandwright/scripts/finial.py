@@ -11,8 +11,8 @@ def sculpt(V, F, C, p):
     name = p['finial']
     if name == 'native':
         return V, F, C
-    if name not in ('hook', 'heron', 'fork') or p['eye'] or p['motif'] not in ('tracery', 'laurel', 'meridian'):
-        raise ValueError('Use hook, heron or fork with a solid carved pommel (eye=0).')
+    if name not in TERMINALS or p['eye'] or p['motif'] not in ('tracery', 'laurel', 'meridian'):
+        raise ValueError('Choose a listed terminal with a solid carved pommel (eye=0).')
     # Before the shear begins, row number is monotone in X. The positive
     # Z quadrant faces away from the printing surface. Keep the end seal,
     # the full first-layer footprint and all joints untouched.
@@ -84,6 +84,9 @@ def sculpt(V, F, C, p):
             for i in range(first, len(v)):
                 blends[i] = ramp(20, 8, (i-first)//count+1)
 
+        if name in TERMINALS[3:]:
+            return build(name,branch,start,ring,close,angles,rays)
+
         if branch:
             x0 = (rows[lo]+rows[hi])/2
             height = 16.6 if branch == -1 else 9.65
@@ -148,7 +151,11 @@ def sculpt(V, F, C, p):
                    Z+(R+r*c*cos(w))*st+r*sin(w)*ct) for c,s in rays])
         close((X+R*ct-r*st, 0., Z+R*st+r*ct))
 
-    if name == 'fork':
+    if name in TERMINALS[3:]:
+        from crests import build, mouths
+        for params in mouths(name):
+            graft(*params)
+    elif name == 'fork':
         graft(3.95,11.79,19,-1)
         graft(12.58,20.55,19,1)
     else:
@@ -184,6 +191,12 @@ def sculpt(V, F, C, p):
             moved.append((i,(a*X+b*x,a*Y+b*y,a*Z+b*z)))
         for i,point in moved:
             v[i] = point
+    scale = p.get('crest',1.)
+    if scale != 1.:
+        for k in range(len(V),len(v)):
+            x,y,z = v[k]
+            if z>9.5:
+                v[k] = (x,y,9.5+(z-9.5)*scale)
     colors.extend([shade]*len(faces))
     for tri, color in zip(F,C):
         if tri[0] not in holes:
@@ -193,3 +206,6 @@ def sculpt(V, F, C, p):
     used = sorted({i for tri in faces for i in tri})
     index = {k:i for i,k in enumerate(used)}
     return [v[i] for i in used], [(index[a],index[b],index[c]) for a,b,c in faces], colors
+
+TERMINALS = ('hook','heron','fork','wing','crescent','ferns','swan','seahorse',
+             'antler','scorpion','sabre','anchor','coral','thorns','flame','lotus','obelisk')

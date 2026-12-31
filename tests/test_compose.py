@@ -27,6 +27,11 @@ class ComposeTest(unittest.TestCase):
                 brief = dict(BRIEF, length=length, seed=123, **dict(zip(compose.AXES, axes)))
                 designs = compose.compose(brief)
                 self.assertEqual(len(designs), 3)
+                self.assertEqual(len({p["paint"]["style"] for p in designs}), 3)
+                for i, design in enumerate(designs):
+                    self.assertIn(design["paint"]["style"], compose.PAINTS[i])
+                manual = compose.compose(brief, no_ams=True)
+                self.assertEqual(manual, [dict(p, paint={"style":"rings"}) for p in designs])
                 for k in ("silhouette", "section", "curve", "motif"):
                     self.assertEqual(len({p[k] for p in designs}), 3)
                 for p in designs:
@@ -53,6 +58,7 @@ class ComposeTest(unittest.TestCase):
                 self.assertEqual(p, checked(p))
                 self.assertEqual(p["eye"], 0)
                 self.assertEqual(p["finial"], "native")
+                self.assertEqual(p["paint"], {"style": "rings"})
                 self.assertEqual(p["colors"], brief["colors"])
                 loft = p["loft"]
                 stations, layers = loft["stations"], loft["layers"]
@@ -76,6 +82,40 @@ class ComposeTest(unittest.TestCase):
         self.assertTrue(all(q[2]["contact_mm2"] > 6 for q in pieces))
         self.assertEqual(len(joints), 3)
         self.assertTrue(all(j["min_radial_wall_mm"] > 1.2 for j in joints))
+
+    def test_three_colour_paint_on_mesh(self):
+        from form import surface
+        brief = dict(BRIEF, seed=8731, colors=BRIEF["colors"]+["#59664A"])
+        designs = [*compose.compose(brief), compose.free_loft(brief)]
+        self.assertEqual(len({p["paint"]["style"] for p in designs}), 4)
+        for i, design in enumerate(designs):
+            with self.subTest(candidate=i):
+                if i < 3:
+                    self.assertGreater(design["paint"]["rim"], 1)
+                _, faces, colors = surface(design)
+                self.assertEqual(len(colors), len(faces))
+                self.assertEqual(set(colors), {0, 1, 2})
+                self.assertGreater(min(colors.count(j) for j in range(3)), 200)
+
+    def test_cli_no_ams_all_four_split(self):
+        from joinery import split
+        brief = dict(BRIEF, seed=8731, colors=BRIEF["colors"]+["#59664A"])
+        with tempfile.TemporaryDirectory() as td:
+            source, out = Path(td)/"brief.json", Path(td)/"manual"
+            source.write_text(json.dumps(brief))
+            result = subprocess.run([sys.executable, "-B", str(SCRIPTS/"compose.py"),
+                                     str(source), str(out), "--no-ams"], capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads((out/"replay.json").read_text()), brief)
+            for i in range(1, 5):
+                with self.subTest(candidate=i):
+                    design = json.loads((out/f"{i:02}.json").read_text())
+                    self.assertEqual(design["paint"], {"style": "rings"})
+                    pieces, joints = split(design)
+                    self.assertEqual([a["color"] for _, _, a, _ in pieces], [1, 0, 2, 0])
+                    self.assertTrue(all(a["closed"] and a["contact_mm2"] > 6
+                                        for _, _, a, _ in pieces))
+                    self.assertTrue(all(j["min_radial_wall_mm"] > 1.2 for j in joints))
 
     def test_reproducible_and_bounded(self):
         with patch.object(compose.secrets, "randbits", return_value=0) as generate:

@@ -73,7 +73,7 @@ def block(p,project,report,render,options):
         from motion_lod import simplify
     except ImportError:
         simplify=None
-    if simplify and p["finial"]=="native":
+    if simplify and p["finial"]=="native" and (not p["paint"] or p["paint"]["style"] in ("rings","slant")):
         lod=simplify(V,F,C)
         if lod:
             indices,paint=lod

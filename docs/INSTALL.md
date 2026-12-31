@@ -103,6 +103,16 @@ $wandwright 沿用刚才的四项属性，用两种 PLA 设计魔杖。
 打开生成的 HTML，依次检查「魔杖」「三维」「打印」。打印页选实际机型和供料方式，只有当前生成并通过检查的方案可用。项目提供 A1、P1S、X1 Carbon、H2C 的 0.4 mm 配置。
 
 - **使用 AMS** 时下载整杖多色工程。
-- **不用 AMS** 时下载分色装配包。双色版分两盘，每盘只放一种颜色。先查看包内的 `Assembly.txt`。有试片时可先检查接口松紧。
+- **不用 AMS** 时可下载已验证的分色装配包。无 AMS 需要沿接缝分色，图谱中的 06、11、18、42、48 可直接作为起点。叶脉等表面涂色无法原样拆件。双色版分两盘，每盘只放一种颜色。先查看包内的 `Assembly.txt`。有试片时可先检查接口松紧。
 
 在 Bambu Studio 中按工程打开 3MF，核对机型、喷嘴、料槽、板材与支撑后重新切片并查看预览。切片结果不保证实物配合。首次制作可查阅[本地制作流程](../skills/wandwright/references/run.md)和[分色榫接说明](../skills/wandwright/references/joinery.md)。
+
+## 从工作台继续制作
+
+下载[参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.2.0/Wandwright-Studio.html)，用支持 WebGL 的浏览器打开本地 HTML。工作台本身可离线使用，不读取聊天。点击款式后切换杖身与分色，拖动参数，点「保存配方」。将 JSON 作为附件交给已安装的技能。
+
+```text
+请用 $wandwright 按这份配方生成拓竹 3MF，按我的设备重新切片。使用 A1 和 AMS，不启动打印。
+```
+
+把最后一句的机型与供料方式换成自己的设备。生成环境和命令见[从配方重建](../skills/wandwright/references/make_recipe.md)。已有旧版时先备份个人改动，更新整个技能目录，重启 Codex。网页里的配方依赖这版的新模块与完整编号库。

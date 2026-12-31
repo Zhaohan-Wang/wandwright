@@ -4,7 +4,7 @@
 
 ## 对照公开样件
 
-新作复核加 `--studies`，同时对照随附的 15 根[习作](studies/)和自己的本地记录。习作编号按 JSON 文件名的字母顺序排列。参考库只保留公开样例的数值，不收集别人的作品。单色自由放样在比对时继续保持无接缝，其余统一到双色。跨设备没有共享轮廓库，无法保证从未在世界上其他地方产生过近似形状。
+新作复核加 `--studies --collection`，同时对照随附的 15 根[习作](studies/)、[54 款图谱](collection.md)和自己的本地记录。图谱库的顺序与两位款号对应。习作编号按 JSON 文件名的字母顺序排列。参考库只保留公开样例的数值，不收集别人的作品。单色自由放样在比对时继续保持无接缝，其余统一到双色。跨设备没有共享轮廓库，无法保证从未在世界上其他地方产生过近似形状。
 
 ## 快速试用
 
@@ -17,7 +17,7 @@ python3 scripts/distinct.py references/sample.json references/lyre.json referenc
 已有本地轮廓库时，所有候选还会逐一和库中每根成品比较。缺少库文件时按空库处理。复核默认只读，首次用空库无法判断和旧作是否相似。
 
 ```sh
-python3 scripts/distinct.py candidate.json other.json --studies --catalog ~/.wandwright/shapes.json
+python3 scripts/distinct.py candidate.json other.json --studies --collection --catalog ~/.wandwright/shapes.json
 ```
 
 遇到相近的一对，按输出中的序号找到对应草案。保留适配度更高的一根，重新设计另一根。例如，沿用握柄的收腰，改造杖尾镂空和杖肩过渡。再生成实际模型，复核结构与打印条件。只需替换或舍弃重复草案，避免为了过关堆叠装饰。
@@ -25,7 +25,7 @@ python3 scripts/distinct.py candidate.json other.json --studies --catalog ~/.wan
 成品确定并通过打印检查后，如需在本机保留复核记录，单独运行以下命令。
 
 ```sh
-python3 scripts/distinct.py candidate.json --studies --catalog ~/.wandwright/shapes.json --record
+python3 scripts/distinct.py candidate.json --studies --collection --catalog ~/.wandwright/shapes.json --record
 ```
 
 - 退出码 `0` 表示所有已比较的组合通过。加 `--record` 时仅登记第一个候选。
