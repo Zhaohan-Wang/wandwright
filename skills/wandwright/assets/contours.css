@@ -1,0 +1,75 @@
+@font-face{font-family:ZhTitle;src:url({{zh-serif.woff2}});font-weight:400 700;font-display:swap}
+@font-face{font-family:ZhBody;src:url({{zh-sans.woff2}});font-weight:300 700;font-display:swap}
+:root{--serif:Georgia,"Times New Roman",ZhTitle,"Source Han Serif CN","Songti SC",serif;--body:"Avenir Next",Arial,ZhBody,"Source Han Sans CN","PingFang SC","Microsoft YaHei",sans-serif}
+.round,.modes button{box-sizing:border-box;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;text-align:center;padding-block:0;line-height:1.2;white-space:nowrap}
+.round .innerText,.modes .innerText{display:inline-block;position:relative;line-height:1.22;white-space:nowrap}
+.innerText{padding-inline-start:var(--tracking,0)}
+.round{--tracking:1.5px}
+.modes button{height:38px;padding-inline:20px;min-width:78px}
+.baseline{display:inline-block;width:0;height:0;vertical-align:baseline}
+.curved{position:relative;isolation:isolate}
+.outline{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block;pointer-events:none;z-index:-1}
+.outline path{fill:var(--surface,transparent);stroke:var(--edge,#68686a4d);stroke-width:1;transition:fill .18s,stroke .18s}
+.round.curved,.modes button.curved,.round.curved:hover,.modes button.curved:hover,.modes button.curved[aria-pressed=true]{background:none;border:0}
+.round.curved{--edge:#fcfcff}
+.round.filled.curved{--surface:var(--accent);--edge:var(--accent)}
+.round.curved:hover{--surface:white;--edge:white;color:#121228}
+.modes .curved{--edge:#3c3f53;--surface:#191c28}
+.modes .curved[aria-pressed=true]{--edge:#6a6bff;--surface:#5052ed}
+.modes .curved:hover{--edge:#9597ff;--surface:#4548cb}
+/* The transparent render is the same image as the offline 3D fallback. */
+.medallion{
+ position:relative;display:block;margin:0 auto 10px;
+ width:clamp(198px,17vw,246px);aspect-ratio:1;isolation:isolate;
+}
+.medallion>*{position:absolute;display:block;pointer-events:none}
+.medallion .disc{
+ inset:11.1%;border-radius:50%;
+ background:radial-gradient(ellipse at 16% 43%,#7354a1 0%,#523780 54%,#3c2e7e 97%);
+ box-shadow:0 5px 25px #09041640,inset 1px 1px 0 #e1baf21a;
+}
+.medallion .case{
+ width:100%;top:8.3333%;left:0;filter:drop-shadow(0 5px 4px #12091d7a)
+}
+.medallion .personal{
+ width:111%;height:auto;top:50%;left:50%;transform:translate(-50%,-50%) rotate(54deg);
+ filter:brightness(1.16) drop-shadow(.35px -.35px .4px #fff1d080) drop-shadow(-2px 4px 2px #080014b0);
+}
+.medallion:focus-visible{outline-offset:1px;border-radius:50%}
+
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;}
+.tabs button{
+ position:relative;display:flex;justify-content:center;align-items:center;min-width:0;
+ min-height:66px;gap:10px;padding:10px 9px;margin:0;
+ border:0;appearance:none;border-radius:0;font:400 14px/1.32 var(--body);
+ color:#d5d6df;--glyph:#9699af;text-align:center;outline-offset:-5px;
+ -webkit-tap-highlight-color:transparent;
+}
+.tabs button span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+.tabs button:lang(en) span{position:relative;top:1px}
+.tabs button svg{width:36px;height:36px;flex:none;display:block}
+.tabs button svg{color:var(--glyph)}
+.tabs button[aria-selected=true]{--glyph:#686aff;color:white}
+.tabs button[aria-selected=true]:after{content:"";position:absolute;bottom:0;left:9%;width:82%;height:2px;background:#5758ff}
+@media (hover:hover){.tabs button[aria-selected=false]:hover{background:#ffffff08}}
+.tabs button:focus-visible{outline:none;box-shadow:inset 0 -13px 18px -18px #dccfff}
+.tabs button:focus-visible span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.tabs button:focus-visible[aria-selected=true]:after{background:#c4bdff}
+.reading:focus-visible{outline:1px dashed #e7e7f2;outline-offset:-4px}
+@media(max-width:960px){
+ .tabs button{gap:7px;font-size:13px;padding-inline:7px}
+ .tabs button svg{width:31px;height:31px}
+}
+@media(max-width:767px){
+ .tabs{margin:0}
+ .tabs button{flex-direction:column;padding:9px 0 12px;gap:7px;font-size:12px}
+ .tabs button svg{width:30px;height:30px}
+ .tabs button span{display:grid;place-items:center;min-height:2.64em;max-width:100%}
+ .tabs button[aria-selected=true]:after{height:2px;left:10%;width:80%}
+ :lang(zh) .tabs button span{min-height:1.55em;font-size:clamp(11.5px,3.35vw,14px);line-height:1.45}
+ .reading:focus-visible{outline-offset:4px}
+}
+@media(max-width:359px){
+ .tabs button{font-size:11.5px}
+ .tabs{margin:0}
+}

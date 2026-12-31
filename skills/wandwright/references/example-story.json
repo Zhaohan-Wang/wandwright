@@ -1,0 +1,44 @@
+{
+  "mode": "ollivander",
+  "source": {
+    "zh": "在官网查看这组魔杖属性",
+    "en": "Matching wand properties on HarryPotter.com",
+    "url": "https://www.harrypotter.com/wand/walnut/phoenix/eleven-and-three-quarters/supple"
+  },
+  "zh": {
+    "wood": "胡桃木",
+    "core": "凤凰羽毛",
+    "flex": "柔韧",
+    "filaments": [
+      "胡桃棕",
+      "香槟金"
+    ],
+    "story": [
+      "魔法界的发明家常用胡桃木魔杖。\n这种木材既美观，又格外善于变通。\n\n有些魔杖遇上与天性不合的咒语，\n便不肯听从使唤。胡桃木却不同。\n一旦被才智出众的巫师驯服，\n几乎什么差事都能胜任。",
+      "奥利凡德惯用的三种杖芯之中，\n凤凰羽毛最为罕见。\n它能驾驭的魔法范围最广，\n却往往要很久才肯显露全部本领。\n\n这种魔杖对主人的选择极为挑剔，\n偶尔还会自作主张。\n要赢得它的忠诚，颇得费些工夫。",
+      "这根魔杖长 11¾ 英寸。\n奥利凡德经手的魔杖，\n大多在 9 到 14 英寸之间。\n\n身高只能给制杖师提供一点线索。\n较长的魔杖往往偏爱舒展的施法动作，\n小巧的魔杖则常与细腻的手法相配。",
+      "魔杖的柔韧度，反映了它与主人\n一同适应变化的意愿与能力。\n制杖师还会考量杖木、杖芯、长度，\n以及主人的经历与施法习惯。\n\n胡桃木灵活，凤凰羽毛却颇有主见。\n这根杖虽柔韧，想必也得花些时日，\n才能与主人配合得恰到好处。"
+    ],
+    "cardWood": "胡桃木用途广，适应性也强。\n在魔法界的发明家手中，\n常能见到这种魔杖。",
+    "cardCore": "凤凰羽毛能驾驭的魔法范围最广，\n却往往要过上好一阵子，\n才肯显露全部本领。",
+    "caption": "握柄的细棱在拇指下渐浅，向杖尾舒展开来，围成一枚镂空的水滴。"
+  },
+  "en": {
+    "wood": "Walnut",
+    "core": "Phoenix",
+    "flex": "Supple",
+    "filaments": [
+      "Walnut brown",
+      "Champagne gold"
+    ],
+    "story": [
+      "Magical inventors are often found carrying walnut wands. The wood is prized for its beauty and its remarkable versatility.\n\nWhere another wand might balk at a spell unsuited to its nature, a walnut wand in the hands of a gifted master can turn to almost any task.",
+      "Of the three cores favoured by Ollivander, phoenix feather is the rarest. Its repertoire is the broadest, though it can be slow to show what it can do.\n\nA wand of this kind is choosy about its owner. It may act on its own initiative, and its loyalty is hard to earn.",
+      "At 11¾ inches, this wand falls within the usual range of nine to fourteen inches. Height alone tells a wandmaker very little.\n\nA longer wand often suits a more expansive style of magic. A compact wand may favour a finer, more delicate touch.",
+      "Flexibility describes how readily a wand and its owner adapt to change. Wood, core, length and the owner’s habits all play a part.\n\nWalnut is versatile, yet phoenix feather has a mind of its own. Even this supple wand may take time to feel at home in its owner’s hand."
+    ],
+    "cardWood": "Walnut is an unusually versatile wood.\nIt often finds its way into the hands\nof a magical inventor.",
+    "cardCore": "Phoenix feather offers the widest\nrange of magic, though it can take time\nto reveal its full potential.",
+    "caption": "The ridges soften beneath the thumb and fan out around a teardrop opening at the pommel."
+  }
+}

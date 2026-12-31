@@ -1,0 +1,33 @@
+{
+  "length": 292.1,
+  "diameter": 13.35,
+  "end": 20,
+  "tip": 5,
+  "shoulder": 0.368,
+  "motif": "laurel",
+  "silhouette": "briar",
+  "paths": 5,
+  "relief": 0.85,
+  "twist": 0.22,
+  "phase": 18,
+  "band": 41,
+  "weave": 2,
+  "petals": 7,
+  "rest": 0.85,
+  "throat": 16.3,
+  "crown": 24.6,
+  "eye": 5.4,
+  "seal_points": 8,
+  "eccentricity": 0.04,
+  "reach": 0.64,
+  "shaft_turns": 0.83,
+  "tilt": 42,
+  "colors": [
+    "#1C5041",
+    "#E6B567"
+  ],
+  "seal_style": "seed",
+  "curve": "wave",
+  "bend": 6.2,
+  "section": "triad"
+}

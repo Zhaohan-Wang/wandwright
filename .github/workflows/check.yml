@@ -1,0 +1,44 @@
+name: Check Wandwright
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+      - name: Check package and installer
+        run: |
+          python -B install.py --check-only
+          python -B -m unittest discover -s tests -v
+      - name: Check script syntax and references
+        run: |
+          python -B - <<'PY'
+          import json
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          skill = Path("skills/wandwright")
+          for file in (skill / "scripts").glob("*.py"):
+              compile(file.read_bytes(), str(file), "exec")
+          for file in (skill / "references").glob("*.json"):
+              json.loads(file.read_text(encoding="utf-8"))
+          for file in (skill / "assets").glob("*.svg"):
+              ElementTree.parse(file)
+          PY
+          for file in skills/wandwright/assets/*.js skills/wandwright/scripts/*.cjs; do
+            node --check "$file"
+          done

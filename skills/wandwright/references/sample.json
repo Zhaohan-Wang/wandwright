@@ -1,0 +1,28 @@
+{
+  "length": 292.1,
+  "diameter": 14.5,
+  "end": 20.8,
+  "tip": 5.0,
+  "shoulder": 0.351,
+  "motif": "tracery",
+  "paths": 4,
+  "relief": 1.09,
+  "twist": 0.32,
+  "phase": 32,
+  "band": 40,
+  "weave": 2,
+  "petals": 6,
+  "rest": 0.78,
+  "throat": 16.8,
+  "crown": 27.5,
+  "eye": 7.35,
+  "seal_points": 8,
+  "eccentricity": 0.47,
+  "reach": 0.733,
+  "shaft_turns": 0.87,
+  "tilt": 38,
+  "colors": [
+    "#4E2B22",
+    "#BF8A49"
+  ]
+}

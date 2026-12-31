@@ -1,0 +1,32 @@
+{
+  "length": 317.5,
+  "diameter": 15.6,
+  "end": 21.5,
+  "tip": 5.0,
+  "shoulder": 0.38,
+  "motif": "tracery",
+  "paths": 3,
+  "relief": 1.09,
+  "twist": 0.37,
+  "phase": 32,
+  "band": 41,
+  "weave": 2,
+  "petals": 6,
+  "rest": 0.78,
+  "throat": 16.8,
+  "crown": 28,
+  "eye": 6.7,
+  "seal_points": 8,
+  "eccentricity": 0.47,
+  "reach": 0.733,
+  "shaft_turns": 0.87,
+  "tilt": 42,
+  "colors": [
+    "#214249",
+    "#D68649"
+  ],
+  "silhouette": "classic",
+  "curve": "wave",
+  "bend": 8.5,
+  "section": "reed"
+}
