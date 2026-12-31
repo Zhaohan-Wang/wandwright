@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 sys.dont_write_bytecode=True
 from form import checked,surface,place
 from render_match import manifest
-import wandlore,print_options
+import wandlore,print_options,rationale
 A=Path(__file__).resolve().parents[1]/'assets'
 
 # Check authored copy only. Never echo a private passage in the error message.
@@ -103,6 +103,8 @@ def build(args):
     load=lambda f:json.loads(f.read_text(encoding='utf-8'))
     p=checked(load(args.design)); report=load(args.check)
     spec=load(args.story)
+    rationale.gate(p, spec, load(args.review) if args.review else None,
+                   load(args.evidence) if args.evidence else None, args.study)
     source=spec.get('source')
     if not isinstance(source,dict) or set(source)!={'zh','en','url'}:
         raise ValueError('Use one source object with a short zh and en credit and one source URL')
@@ -166,6 +168,9 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     for k in ('design','story','render','project','check','out'):
         parser.add_argument('--'+k,type=Path,required=True)
+    parser.add_argument('--study',action='store_true',help='Non-personal study without notes')
+    parser.add_argument('--evidence',type=Path,help='Private anonymized audit input')
+    parser.add_argument('--review',type=Path,help='Private reviewed decisions from rationale.py')
     parser.add_argument('--printers',type=Path,help='Checked printer projects and no-AMS assembly manifests')
     parser.add_argument('--material-plan',type=Path,help='Check the selected material pair against the saved shortlist decision')
     build(parser.parse_args())

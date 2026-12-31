@@ -49,6 +49,17 @@ dialog{border:1px solid var(--fine);border-radius:18px;background:#181c28;color:
 #paint button:hover{border-color:var(--gold)}
 .title{max-width:calc(100% - 54px)}.title p{line-height:1.7}
 .tile div{gap:6px}.tile em{text-align:right;max-width:58%;line-height:1.35}
+#reason{padding:32px clamp(12px,2.5vw,36px) 8px;line-break:strict}
+#reasonOriginal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:5%}
+#reason .caption{font-size:13px;color:var(--gold);letter-spacing:.11em}
+#reasonHabit{margin-top:9px;font-size:clamp(19px,1.55vw,25px);line-height:1.65;text-wrap:balance}
+#reason .copy{font-size:15px;line-height:1.85;color:#e0dfe8}
+#reason .copy p{text-wrap:pretty}
+#reasonAccent,#reason details{margin-top:8px}
+#reasonAccent,#reasonContrast{color:#c0c1d0}
+#reason summary{cursor:pointer;color:var(--gold);font-size:13px;width:fit-content;padding:3px 0;outline-offset:4px}
+#reasonChanged p{margin-top:7px}
+@media(max-width:790px){#reason{padding:24px 10px 8px}#reasonOriginal{grid-template-columns:1fr;gap:12px}#reason .copy{font-size:14px}}
 [hidden]{display:none!important}
 @media(max-width:1060px){#gallery{grid-template-columns:repeat(4,1fr)}#hint{display:none}.title{left:22px}main{grid-template-columns:minmax(0,1fr) 320px}aside{padding:21px 18px}.controls button{padding-inline:11px}.controls{gap:5px}}
 @media(max-width:790px){#fields{margin:14px 0}.pigments{margin-top:18px}.tile div{display:block;line-height:1.5;bottom:7px}.tile em{display:block;max-width:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}.tile img{top:39%}header{height:58px}header small{display:none}header .eyebrow{font-size:14px}main{grid-template-columns:1fr}#stage{min-height:410px}aside{border:0;padding:19px}.title{top:19px}.controls{bottom:52px;gap:4px;left:4px;right:4px}.controls button,.toggle button{font-size:12px;min-height:31px;padding:6px 10px}#stats{bottom:17px;font-size:11px}.line{margin:12px 0}.top{align-items:flex-start;flex-direction:column}#shelf{padding-top:24px}#gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{height:142px}.tile div{font-size:13px;left:10px;right:10px}.foot{display:block}.toggle{gap:5px}.tile img{width:99%;left:1%}}
@@ -73,10 +84,25 @@ dialog{border:1px solid var(--fine);border-radius:18px;background:#181c28;color:
 <div class="line"><label id="partLabel">辅色部位</label><div id="paint" role="group" aria-labelledby="partLabel"></div></div>
 </div>
 </div><button id="save">保存配方 ↓</button><p class="note" id="notice"></p></aside></main>
+<section id="reason" aria-label="造型缘由" aria-live="polite">
+<div id="reasonOriginal">
+  <div><div class="caption">原型示例　·　从一种习惯说起</div><h2 id="reasonHabit"></h2></div>
+  <div class="copy">
+    <p id="reasonForm"></p>
+    <p id="reasonAccent"></p>
+    <details id="reasonDetail"><summary>换个造型会少些什么？</summary><p id="reasonContrast"></p></details>
+  </div>
+</div>
+<div id="reasonChanged" class="copy" hidden>
+  <h2 class="caption">自选组合　·　造型缘由待重写</h2>
+  <p>配方已改动，原款的说明已收起。请从一个具体习惯出发，按现在的轮廓、比例和分色位置重新说明取舍。</p>
+</div>
+</section>
 <section id="shelf"><div class="top"><h2>造型图谱 <span id="count"></span></h2><div class="toggle" id="filters"></div></div><div id="gallery"></div></section>
 <div class="foot"><span>三维预览使用轻量网格，调整结果为近似示意。实际打印前请重建并检查切片。</span><a href="https://github.com/Zhaohan-Wang/wandwright" target="_blank" rel="noopener">GitHub ↗</a></div></div>
 <dialog id="help"><div class="flex"><h2>把配方做成魔杖</h2><button id="close" class="pill">关闭</button></div>
 <p>选定握柄后，试试「握柄」视角和「同色看形」。辅色沿雕刻、接枝或实体接缝分布。有两处可选时，点部位名可单独上色，选「两处」可同时保留。更换杖身会沿用当前握柄的分色。</p>
+<p>原型示例只解释设计思路，不推断使用者的性格。调校后请根据实际造型重写缘由。按「还原」可重新查看原款说明。</p>
 <p>按「保存配方」下载 JSON。将文件交给已安装 Wandwright 的 Codex，附上下面这句话。</p>
 <code>请用 $wandwright 读取这份魔杖配方，按选定机型生成 3MF，检查自交和切片。不要启动打印。</code>
 <p>整套工程包按编号提供原款。改过参数的配方需要重新建模。标有「实体接缝」的款式可以按颜色拆件，其他双色款需要 AMS。预览中的用时仅对应原款与 A1 默认整杖切片。</p></dialog>

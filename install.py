@@ -22,6 +22,8 @@ REQUIRED = {
     "assets/OFL-sans.txt", "assets/OFL-serif.txt", "references/run.md",
     "references/attributes.json", "scripts/forge.py", "scripts/print_options.py",
     "scripts/gallery.py", "scripts/joinery.py", "scripts/fit_sample.py",
+    "scripts/rationale.py", "scripts/audit.py", "scripts/wandlore.py", "scripts/palette.py",
+    "references/reasons.json", "references/rationale.md", "references/example-08.json",
     "scripts/structure.py", "scripts/native_colour.py",
     "scripts/crests.py", "scripts/botany.py", "scripts/paint.py",
     "scripts/remix.py", "scripts/make_recipe.py", "references/collection-shapes.json",

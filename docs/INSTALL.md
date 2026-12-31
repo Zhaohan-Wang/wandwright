@@ -109,7 +109,7 @@ $wandwright 沿用刚才的四项属性，用两种 PLA 设计魔杖。
 
 ## 从工作台继续制作
 
-下载[参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.3.0/Wandwright-Studio.html)，用支持 WebGL 的浏览器打开本地 HTML。工作台本身可离线使用，不读取聊天。点击款式后切换杖身与辅色部位，拖动参数，点「保存配方」。将 JSON 作为附件交给已安装的技能。
+下载[参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.4.0/Wandwright-Studio.html)，用支持 WebGL 的浏览器打开本地 HTML。工作台本身可离线使用，不读取聊天。点击款式后切换杖身与辅色部位，拖动参数，点「保存配方」。将 JSON 作为附件交给已安装的技能。
 
 ```text
 请用 $wandwright 按这份配方生成拓竹 3MF，按我的设备重新切片。使用 A1 和 AMS，不启动打印。

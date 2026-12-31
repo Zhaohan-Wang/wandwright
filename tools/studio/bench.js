@@ -165,11 +165,25 @@ function recipe(){
  if(p.paint.style==='structure')p.paint.features=p.paint.features.filter((_,i)=>partMask&(1<<i));
  return p
 }
+function showReason(changed){
+ const panel=$('reason'),state=changed?'modified':'original';
+ if(panel.dataset.state===state&&panel.dataset.id===key)return;
+ panel.dataset.state=state;
+ panel.dataset.id=key;
+ $('reasonDetail').open=false;
+ $('reasonOriginal').hidden=changed;
+ $('reasonChanged').hidden=!changed;
+ for(const field of ['habit','form','accent','contrast']){
+   const id='reason'+field[0].toUpperCase()+field.slice(1);
+   $(id).textContent=changed?'':D[key].reason[field]
+ }
+}
 let pending=0;
 function update(){
  const p=recipe(),base=D[key],k=p.paint.style;
  const plain=k==='rings',change=p.shaft!==key||p.length!==base.length||p.bend!==base.bend||p.curve!==base.curve||p.grip!==1||(!isLoft(key)&&p.crest!==base.crest)||p.colors.join()!==base.colors.join()||JSON.stringify(p.paint)!==JSON.stringify(base.paint);
  const same=p.colors[0]===p.colors[1];
+ showReason(change);
  $('save').disabled=same;
  $('notice').textContent=same?'请选择两种不同的耗材颜色':plain?'实体接缝可拆件 · 需复核榫口':'双色整杖 · 使用 AMS，换料可能较多';
  $('desc').textContent=partTitle(base,partMask)+'　·　'+p.length+' mm　·　'+(change?'组合预览':'原款');
@@ -232,4 +246,4 @@ for(const f of Object.keys(filters)){let b=document.createElement('button');b.te
 const step=i=>{const at=visible.indexOf(key);pick(visible[((at<0?(i>0?-1:0):at)+visible.length+i)%visible.length])};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('jump').onclick=()=>$('shelf').scrollIntoView();
 $('guide').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
-prepare();grid('全部');pick(list.includes('26')?'26':list[0]);new ResizeObserver(render).observe(canvas);
+prepare();grid('全部');pick(list.includes('08')?'08':list[0]);new ResizeObserver(render).observe(canvas);

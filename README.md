@@ -6,7 +6,7 @@
 
 有人总会留几条路一起试，直到最后才肯收成一条。那根杖的两支细枝可以在掌根处并拢，往前只留一道脊。有人会把一件成品里最巧妙的一步带去做下一件事。那道细棱也可以在握柄上消失，隔了一段，又在杖身上出现。
 
-[安装教程](docs/INSTALL.md) · [54 款造型图谱](skills/wandwright/references/collection.md) · [下载离线参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.3.0/Wandwright-Studio.html) · [如何自由建模](skills/wandwright/references/sculpting.md) · [打印与分件](skills/wandwright/references/joinery.md)
+[安装教程](docs/INSTALL.md) · [参数化造型图谱](skills/wandwright/references/collection.md) · [下载离线参数工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.4.0/Wandwright-Studio.html) · [如何自由建模](skills/wandwright/references/sculpting.md) · [打印与分件](skills/wandwright/references/joinery.md)
 
 ## 在 Codex 中安装
 
@@ -32,9 +32,15 @@ $wandwright 按我平时做事的习惯，设计一根能打印的魔杖。
 
 08 的金色从立体窗柱上起落，21 沿竹节的鼓包和凹槽取色，26 每片鳞的亮边跟着鳞脊弯曲。飞羽和莲瓣的边界则来自枝冠的实际接合面。变更雕刻数量、朝向和弯曲时，颜色与曲面一起更新。可选一个部位，或让一对部位共用一种辅色。
 
+## 为什么这样刻
+
+[经典示例](skills/wandwright/references/lyre.json)用胡桃木、凤凰羽毛杖芯，长 11¾ 英寸，柔韧。握柄上有几道棱，经过拇指时隐去，手掌另一头又能摸到。它写的是一种做法，上一件事里用得顺手的办法，隔了很久，在另一件事里又有了用处。深棕留给胡桃木，香槟金落在水滴形杖尾与杖肩，呼应凤凰羽色。
+
+工作台每款原型都有自己的造型说明。换掉杖身、比例或分色，原说明随即收起。量身新作会把四项设定逐一对回实际模型，连同木色、杖芯饰色和双语手记一起[复核](skills/wandwright/references/rationale.md)。图册供起稿与重组，仍可以从头画新的截面与曲线。
+
 ## 试一段不同的杖身
 
-[下载离线工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.3.0/Wandwright-Studio.html)，保存 HTML 后用浏览器打开。挑一根，切到「握柄」，再按「同色看形」，转到背面看收腰和棱线。换杖身时，列表只显示能和这根握柄拼接的款式。
+[下载离线工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.4.0/Wandwright-Studio.html)，保存 HTML 后用浏览器打开。挑一根，切到「握柄」，再按「同色看形」，转到背面看收腰和棱线。换杖身时，列表只显示能和这根握柄拼接的款式。
 
 ![18 款握柄和整杖对照](docs/media/series-01.webp)
 

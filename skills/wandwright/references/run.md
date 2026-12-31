@@ -17,6 +17,8 @@ python3 -B "$SK/scripts/make_recipe.py" "$W/recipe.json" "$W/build" --model A1
 
 ## 先比较适配度
 
+先看[取舍与色样核对](rationale.md)。选定木与芯后运行 palette.py，再把选定色值带入四稿。
+
 创作前先按[选材方法](materials.md)比较。已有明确最优组合，直接使用它。只有几个方案难分高下时，才把最高适配的类型一起传给脚本。四种类型分别为官网木芯组合 `indexed`，新木 `wood`，新芯 `core`，两者都另选 `both`。以下两条命令是两个独立情形的演示，每根杖只选对应的一条，写入本轮 W 的同一个文件。
 
 ```bash
@@ -112,7 +114,7 @@ done
 - `source` 内填短标题 zh、en 与 HTTPS 地址 url。常规搭配优先使用**已实际打开并核对四项的公开结果页**，若未找到可靠的完整链接就用对应制杖档案，例如 https://www.harrypotter.com/writing-by-jk-rowling/wand-woods 。扩展材料链接一则可核验的制作传统、器物或材料依据。脚本比对 URL 字段，不会联网核实正文。不要把网址可用说成官方为此人匹配。
 - 两种语言的 `wood` 用完整中文名、官网英文词条名。英文不附加 Wood。扩展素材如竹可设 `en.woody` 为 false。`core` 英文用 Phoenix、Dragon、Unicorn 或扩展名称，中文如凤凰羽毛，不加杖芯或 Core。`flex` 与索引相同。`filaments` 依照模型颜色顺序。长度自动换算。
 - `story` 为四段网页正文，依次写杖木、杖芯、长度、柔韧度。用 `\n\n` 分段。中文可用单个 `\n` 指定手机语义断行，建议每行不超过 18 字，每项约 5–7 行。桌面按自然段排版。英文用自然短句。每项各有相关来源，保持第三人称。允许推断，不把个人解释写成官方引语。
-- 可选的 `zh.notes` 与 `en.notes` 各填四个独立字符串，顺序与 `story` 相同。每则另补一个能解释选择的行为，中文建议 45–85 字。两种语言同时提供或一起省略。省略时隐藏「制杖手记」。不能复用正文。
+- 量身新作必填 `zh.notes` 与 `en.notes` 各填四个独立字符串，顺序与 `story` 相同。每则另补一个能解释选择的行为，中文建议 45–85 字。个人展示必须同时提供。只在非个人的工艺样张中一起省略，此时以 `--study` 替代 `--review` 和 `--evidence`，入口会隐藏。不能复用正文。
 - `caption` 标出实体握柄的一处细节。`cardCore` 和 `cardWood` 分别另写一至三行图集短句，须比网页说明精简。常规封面采用官网所引的奥利凡德短句。custom 需另给一句短的 `tagline`，不得伪托原著。
 
 制页时 `check_copy` 检查中英文标题、正文、手记、短句、图注、颜色名和来源标题。遇到过程性词语会指出字段与从零开始的序号。回到选择本身重写，不要把技术名词换成代称后继续转述。成品和独立配文仍需人工通读。
@@ -120,7 +122,8 @@ done
 用本轮 studio_render.py 在同一目录生成的 wand.png、grip.png 和 render.json。渲染清单记录网格、涂色次序、颜色和两张图的校验值。缺失或不匹配时重渲，不能填充默认图或复用旧图。选一份已切片工程作为几何核对基准。例子用 A1，若未提供 A1 则换用其余已验证机型。网页仍然等待访客选择。
 
 ```bash
-python3 -B "$SK/scripts/gallery.py" --design "$W/design.json" --story "$W/story.json" --render "$W/render" --project "$W/ams/A1/wand-A1-AMS.3mf" --printers "$W/printers.json" --material-plan "$W/material-plan.json" --check "$W/ams/A1/check.json" --out "$OUT/wand.html"
+python3 -B "$SK/scripts/rationale.py" --design "$W/design.json" --story "$W/story.json" --intent "$W/intent.json" --evidence "$W/evidence.json" --out "$W/review.json"
+python3 -B "$SK/scripts/gallery.py" --review "$W/review.json" --evidence "$W/evidence.json" --design "$W/design.json" --story "$W/story.json" --render "$W/render" --project "$W/ams/A1/wand-A1-AMS.3mf" --printers "$W/printers.json" --material-plan "$W/material-plan.json" --check "$W/ams/A1/check.json" --out "$OUT/wand.html"
 ```
 
 该命令会核对渲染清单与工程的顶点、三角面、涂色、机型和包络，并在 HTML 中嵌入各工程及同一根魔杖的 WebGL 模型。选择分色装配后下载 ZIP，含每盘单色工程及双语 Assembly.txt。打开成品执行这些检查。先断开网络，核对内嵌的走廊、四项图标、杖盒和原著引文，以及中文字体的许可文本。系统英文字体会因设备而略有不同。

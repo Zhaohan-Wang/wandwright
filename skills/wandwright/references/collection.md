@@ -1,6 +1,8 @@
 # 54 款实物结构与配色
 
-编号用于定位结构，正式展示沿用杖木、杖芯、长度和柔韧度。下载[离线工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.3.0/Wandwright-Studio.html)可以转动模型，以同色核对轮廓，再选择具体上色部位。下表名称链接到完整造型。工作台保存的小配方另按[配方制杖](make_recipe.md)重建。
+编号用于定位结构，正式展示沿用杖木、杖芯、长度和柔韧度。下载[离线工作台](https://github.com/Zhaohan-Wang/wandwright/releases/download/v0.4.0/Wandwright-Studio.html)可以转动模型，以同色核对轮廓，再选择具体上色部位。下表名称链接到完整造型。工作台保存的小配方另按[配方制杖](make_recipe.md)重建。
+
+[每款的行为、造型、分色及替换检验](reasons.json)仅适用于未改动的原型。用于量身作品时按[本次取舍](rationale.md)重新核对。首屏展示 08 号并列长棱，经典演示另用[水滴形尾孔](lyre.json)。
 
 ## 选色之前先看实体
 

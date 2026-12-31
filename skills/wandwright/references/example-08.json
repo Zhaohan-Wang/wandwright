@@ -1,0 +1,128 @@
+{
+  "prototype": "08",
+  "story": {
+    "mode": "ollivander",
+    "source": {
+      "zh": "樱桃木的制杖笔记",
+      "en": "Notes on cherry wood",
+      "url": "https://www.harrypotter.com/writing-by-jk-rowling/wand-woods"
+    },
+    "zh": {
+      "wood": "樱桃木",
+      "core": "凤凰羽毛",
+      "flex": "略有弹性",
+      "filaments": [
+        "红棕",
+        "暖金"
+      ],
+      "story": [
+        "樱桃木的颜色随年岁渐深。\n这根杖取的是沉下来的红棕。\n\n它的魔力常被低估。\n握柄上最见功夫的地方，\n也要转过几面才看得全。",
+        "凤凰羽毛能驾驭许多种魔法，\n却很少一开始就显尽本领。\n\n几道暖金从指间闪过，\n随着握柄转动，\n藏在背面的那一道才露出来。",
+        "全长十二又四分之三英寸。\n握柄止于一圈浅刻，\n越过杖肩，前面还留着\n近三分之二的长度。\n\n这一段，木色一直延到杖尖。",
+        "这根杖略有弹性。\n几种法子都值得一试，\n可以改手势，也可以换次序。\n\n等真正选定了，\n那一道直线便不再拐弯。"
+      ],
+      "notes": [
+        "几份小样摆在一起，常常要转到背面才分得出高下。樱桃木的红棕在握柄四周深浅如一，留给手指去认那些细小的起伏。",
+        "凤凰羽毛的本领很少一次显尽。暖金从尾环上再次亮起，顺着五道长脊各走一程。换个角度，才看得见刚才背光的那一道。",
+        "12¾ 英寸里，杖肩落在全长约八分之三处。几种做法在掌中逐个试过，选定的一种才有了往前伸展的余地。",
+        "试法可以换，最后要做成什么却一直清楚。略有弹性的意思，藏在杖身微微起伏的竹节里。穿过它们的轴线始终笔直。"
+      ],
+      "cardWood": "樱桃木的红棕，\n从掌心一路延到杖尖。",
+      "cardCore": "凤凰羽的暖金落在长棱上。\n转过掌心，才看得全。",
+      "caption": "握柄上五道长棱起点齐平，暖金只落在棱顶与尾环。"
+    },
+    "en": {
+      "wood": "Cherry",
+      "core": "Phoenix",
+      "flex": "Slightly springy",
+      "filaments": [
+        "Red-brown",
+        "Warm gold"
+      ],
+      "story": [
+        "Cherry deepens in colour over time. This wand takes the rich red-brown of mature wood. Its strength can be easy to underestimate. Even the carving takes a turn of the hand to reveal itself.",
+        "A phoenix feather can master a wide range of magic, but it takes time to show its full reach. Turn the grip and a line of gold that was hidden a moment ago comes into view.",
+        "At 12¾ inches, the wand leaves almost two thirds of its length beyond the shoulder. An unbroken run of cherry leads from the narrow band of carving to the tip.",
+        "Slightly springy in character, this wand allows for a change of approach. Once the choice is made, the line to the tip is direct."
+      ],
+      "notes": [
+        "Sometimes the back of a sample reveals more than the front. The red-brown of the cherry stays even around the grip, leaving the fingertips to find the variations in relief.",
+        "The full range of a phoenix feather takes time to emerge. Warm gold catches on the ring and the five ribs. Another rib appears with each turn of the hand.",
+        "The shoulder sits about three eighths of the way along these 12¾ inches. The space for trying several approaches is in the palm. The longer reach belongs to the one selected.",
+        "The means may vary while the aim holds. Each node swells slightly along the shaft, yet the axis through them stays straight."
+      ],
+      "cardWood": "Cherry darkens with age.\nRed-brown runs from palm to tip.",
+      "cardCore": "Warm gold catches the ribs.\nA turn reveals the rest.",
+      "caption": "Five ribs begin side by side. Warm gold picks out the ridges and the ring."
+    }
+  },
+  "intent": {
+    "wood": {
+      "choice": "Cherry",
+      "basis": "@craft",
+      "anchors": {
+        "station:9": [
+          0.313,
+          9.9,
+          9.9,
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "why": "樱桃木的力量不靠繁饰表现，握柄保持等宽，红棕衬出起伏。",
+      "loss": "若将握柄改成锥形，几份小样就不再有同样的底面。"
+    },
+    "core": {
+      "choice": "Phoenix",
+      "basis": "@craft",
+      "anchors": {
+        "layer:0": [
+          0.085,
+          0.318,
+          "ribs",
+          5,
+          0,
+          0.76,
+          0
+        ],
+        "node:4": [
+          [
+            0.045,
+            10.9,
+            10.9,
+            2,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "why": "凤凰羽毛的本领逐渐显露。暖金先给出完整的尾环，绕柄的五道长脊却要逐次转出。",
+      "loss": "若将长脊都移到正面，就没有转腕后才显露的那一道。"
+    },
+    "length": {
+      "choice": 323.85,
+      "basis": "@craft",
+      "anchors": {
+        "shoulder": 0.376
+      },
+      "why": "323.85 毫米全长，杖肩放在约八分之三处，为定下的选择留出更长的一程。",
+      "loss": "若把杖肩移到中点，比较与定案就平分了全长。"
+    },
+    "flex": {
+      "choice": "Slightly springy",
+      "basis": "@craft",
+      "anchors": {
+        "curve": [
+          "straight",
+          0
+        ],
+        "section": "nodes"
+      },
+      "why": "略有弹性落在有节的杖身上，直轴把多次调整串成同一方向。",
+      "loss": "若把直轴折成曲线，便像连目标也随之改变了。"
+    }
+  }
+}
